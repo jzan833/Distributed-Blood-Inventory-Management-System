@@ -1,189 +1,120 @@
 <!DOCTYPE html>
 <html lang="my" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title th:text="#{landing.001}">RedHope - Blood Donation Coordination</title>
-<meta name="description" content="RedHope connects blood donors with hospitals in real time." th:content="#{landing.meta.description}">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-<link href="/css/main.css" rel="stylesheet">
-<link href="/css/landing.css" rel="stylesheet">
-<link href="/css/language.css" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RedHope connects donors and hospitals." th:content="#{landing.meta}">
+    <title th:text="#{landing.title}">RedHope</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/css/landing.css" rel="stylesheet">
+    <link href="/css/language.css" rel="stylesheet">
 </head>
-<body th:data-expand-label="#{landing.072}" th:data-collapse-label="#{landing.more.collapse}">
-<nav class="navbar navbar-expand-lg fixed-top landing-nav" id="mainNav">
-  <div class="container">
-    <a class="navbar-brand" href="/"><i class="fas fa-heart-pulse"></i> <span th:text="#{landing.002}">RedHope</span></a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="မီနူးဖွင့်ရန်" th:aria-label="#{navigation.toggle}"><span class="navbar-toggler-icon"></span></button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav me-auto">
-        <li class="nav-item"><a class="nav-link" href="#about"><span th:text="#{landing.003}">အကြောင်းအရာ</span></a></li>
-        <li class="nav-item"><a class="nav-link" href="#how-it-works"><span th:text="#{landing.004}">လုပ်ဆောင်ပုံ</span></a></li>
-        <li class="nav-item"><a class="nav-link" href="#knowledge"><span th:text="#{landing.005}">သွေးအကြောင်းသိကောင်းစရာ</span></a></li>
-        <li class="nav-item"><a class="nav-link" href="#contact"><span th:text="#{landing.006}">ဆက်သွယ်ရန်</span></a></li>
-        <li class="nav-item"><a class="nav-link" href="#sponsors"><span th:text="#{landing.007}">ကွန်ရက်</span></a></li>
-      </ul>
-      <div class="d-flex gap-2 align-items-center nav-actions">
-    <div class="language-switch" role="group" aria-label="Language" th:aria-label="#{language.select}">
-      <a th:href="@{/(lang='my')}" th:classappend="${#locale.language == 'my'} ? 'active'" th:aria-current="${#locale.language == 'my'} ? 'true' : null">မြန်မာ</a>
-      <a th:href="@{/(lang='en')}" th:classappend="${#locale.language == 'en'} ? 'active'" th:aria-current="${#locale.language == 'en'} ? 'true' : null">English</a>
+<body class="landing-page">
+<a class="skip-link" href="#main" th:text="#{landing.skip}">အဓိကအကြောင်းအရာသို့ သွားရန်</a>
+
+<nav class="navbar navbar-expand-lg fixed-top landing-nav" aria-label="Main navigation" th:aria-label="#{landing.nav.label}">
+    <div class="container landing-nav-inner">
+        <a class="navbar-brand" th:href="@{/}"><span class="brand-icon"><i class="fas fa-heart-pulse" aria-hidden="true"></i></span>RedHope</a>
+        <button class="navbar-toggler" type="button"
+                aria-controls="landingMenu" aria-expanded="false" aria-label="Toggle menu" th:aria-label="#{navigation.toggle}">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="landingMenu">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link" href="#about" th:text="#{landing.nav.about}">အကြောင်းအရာ</a></li>
+                <li class="nav-item"><a class="nav-link" href="#how-it-works" th:text="#{landing.nav.how}">လုပ်ဆောင်ပုံ</a></li>
+                <li class="nav-item"><a class="nav-link" href="#knowledge" th:text="#{landing.nav.knowledge}">သိကောင်းစရာ</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div class="language-switch" role="group" aria-label="Language" th:aria-label="#{language.select}">
+                    <a th:href="@{/(lang='my')}" th:classappend="${#locale.language == 'my'} ? 'active'"
+                       th:aria-current="${#locale.language == 'my'} ? 'true' : null">မြန်မာ</a>
+                    <a th:href="@{/(lang='en')}" th:classappend="${#locale.language == 'en'} ? 'active'"
+                       th:aria-current="${#locale.language == 'en'} ? 'true' : null">English</a>
+                </div>
+                <a class="nav-signin" th:href="@{/login}" th:text="#{landing.nav.signin}">အကောင့်ဝင်ရန်</a>
+                <a class="nav-signup" th:href="@{/signup}" th:text="#{landing.nav.signup}">အကောင့်ဖွင့်ရန်</a>
+            </div>
+        </div>
     </div>
-
-    <!-- Guest -->
-    <th:block sec:authorize="isAnonymous()">
-        <a th:href="@{/login}" class="btn btn-nav-login btn-sm">
-            <span th:text="#{landing.008}">Login</span>
-        </a>
-
-        <a th:href="@{/signup}" class="btn btn-nav-signup btn-sm">
-            <span th:text="#{landing.009}">Sign Up</span>
-        </a>
-    </th:block>
-
-    <!-- Normal User -->
-    <th:block sec:authorize="hasRole('USER')">
-        <a th:href="@{/user/dashboard}" class="btn btn-nav-login btn-sm">
-            <span th:text="#{landing.010}">Go to Dashboard</span>
-        </a>
-    </th:block>
-
-</div>
-    </div>
-  </div>
 </nav>
 
-<header class="hero-carousel" id="heroCarousel">
- <div id="heroSlides" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5500">
-  <div class="carousel-inner">
-   <div class="carousel-item active">
-    <div class="hero-slide hero-slide-1">
-      <div class="hero-slide-bg"></div><div class="hero-pattern"></div>
-      <div class="container hero-layout">
-       <div class="hero-glass-card" data-reveal="hero">
-        <span class="hero-kicker"><i class="fas fa-heart-pulse"></i> <span th:text="#{landing.011}">RedHope Network</span></span>
-        <h1 class="hero-title"><span th:text="#{landing.012}">သွေးတစ်စက်ချင်းစီဖြင့်</span><br><em><span th:text="#{landing.013}">အသက်များကို ကယ်တင်ပါ။</span></em></h1>
-        <p class="hero-subtitle"><span th:text="#{landing.014}">သွေးလှူရှင်များနှင့် ဆေးရုံများကို ချိတ်ဆက်ပေးပြီး လိုအပ်ချိန်မှာ သွေးရရှိနိုင်ရန် ကူညီပေးသော စနစ်တစ်ခု။</span></p>
-        <div class="hero-cta"><a href="/signup" class="btn btn-hero-primary"><i class="fas fa-hand-holding-heart"></i> <span th:text="#{landing.015}">သွေးလှူမည်</span></a><a href="/signup" class="btn btn-hero-ghost"><i class="fas fa-magnifying-glass"></i> <span th:text="#{landing.016}">သွေးတောင်းခံမည်</span></a></div>
-       </div>
-       <div class="hero-visual" aria-hidden="true">
-        <div class="hero-orbit">
-          <div class="hero-orbit-ring ring-one"></div><div class="hero-orbit-ring ring-two"></div>
-          <div class="hero-core"><i class="fas fa-droplet"></i><span><span th:text="#{landing.017}">LIVE</span></span></div>
-          <div class="hero-float-card card-one"><i class="fas fa-hospital"></i><b><span th:text="#{landing.018}">Hospital</span></b><small><span th:text="#{landing.019}">Connected</span></small></div>
-          <div class="hero-float-card card-two"><i class="fas fa-heart-pulse"></i><b><span th:text="#{landing.020}">Donor</span></b><small><span th:text="#{landing.021}">Ready to help</span></small></div>
-          <div class="hero-float-card card-three"><i class="fas fa-bell"></i><b><span th:text="#{landing.022}">Alert</span></b><small><span th:text="#{landing.023}">Real time</span></small></div>
-          <i class="hero-dot dot-a"></i><i class="hero-dot dot-b"></i><i class="hero-dot dot-c"></i>
+<main id="main">
+    <section class="landing-hero" aria-labelledby="hero-heading">
+        <div class="container hero-grid">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span th:text="#{landing.hero.eyebrow}">RedHope ကွန်ရက်</span></p>
+                <h1 id="hero-heading"><span th:text="#{landing.hero.line1}">သွေးတစ်စက်ချင်းစီဖြင့်</span><strong th:text="#{landing.hero.line2}">အသက်များကို ကယ်တင်ပါ။</strong></h1>
+                <p class="hero-description" th:text="#{landing.hero.description}">သွေးလှူရှင်များ၊ လိုအပ်သူများနှင့် ဆေးရုံများကို ချိတ်ဆက်ပေးပါသည်။</p>
+                <div class="hero-actions">
+                    <a class="button button-primary" th:href="@{/signup}"><i class="fas fa-heart" aria-hidden="true"></i><span th:text="#{landing.hero.primary}">အကောင့်ဖွင့်ပြီး ပါဝင်ရန်</span></a>
+                    <a class="button button-secondary" th:href="@{/login}"><span th:text="#{landing.hero.secondary}">အကောင့်ဝင်ရန်</span><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+                <p class="hero-note"><i class="fas fa-circle-check" aria-hidden="true"></i><span th:text="#{landing.hero.note}">လှူဒါန်းသူနှင့် လိုအပ်သူများအတွက်</span></p>
+            </div>
+            <div class="hero-visual">
+                <div class="visual-glow" aria-hidden="true"></div>
+                <div class="visual-orbit" aria-hidden="true"><i class="fas fa-droplet"></i></div>
+                <div class="visual-card">
+                    <div class="visual-card-head"><span class="visual-card-mark"><i class="fas fa-heart-pulse" aria-hidden="true"></i></span><div><b>RedHope</b><small th:text="#{landing.visual.subtitle}">အတူတကွ ချိတ်ဆက်ကူညီပါ</small></div></div>
+                    <p th:text="#{landing.visual.heading}">သင်လုပ်နိုင်သော အရာများ</p>
+                    <div class="visual-row"><span class="visual-row-icon rose"><i class="fas fa-hand-holding-heart" aria-hidden="true"></i></span><div><b th:text="#{landing.visual.donate}">သွေးလှူဒါန်းရန်</b><small th:text="#{landing.visual.donateDesc}">လှူဒါန်းမှုအတွက် စာရင်းသွင်းပါ</small></div></div>
+                    <div class="visual-row"><span class="visual-row-icon amber"><i class="fas fa-droplet" aria-hidden="true"></i></span><div><b th:text="#{landing.visual.request}">သွေးတောင်းခံရန်</b><small th:text="#{landing.visual.requestDesc}">လိုအပ်ချက်ကို တင်သွင်းပါ</small></div></div>
+                    <div class="visual-row"><span class="visual-row-icon teal"><i class="fas fa-hospital" aria-hidden="true"></i></span><div><b th:text="#{landing.visual.hospital}">ဆေးရုံနှင့် ချိတ်ဆက်ရန်</b><small th:text="#{landing.visual.hospitalDesc}">ဆေးရုံ၏ လုပ်ငန်းစဉ်နှင့် ချိတ်ဆက်ပါ</small></div></div>
+                </div>
+            </div>
         </div>
-       </div>
-      </div>
-    </div>
-   </div>
-   <div class="carousel-item">
-    <div class="hero-slide hero-slide-2">
-      <div class="hero-slide-bg"></div><div class="hero-pattern"></div>
-      <div class="container hero-layout">
-       <div class="hero-glass-card">
-        <span class="hero-kicker"><i class="fas fa-chart-line"></i> <span th:text="#{landing.024}">Smart Inventory</span></span>
-        <h2 class="hero-title"><span th:text="#{landing.025}">သွေးလက်ကျန်အချက်အလက်ကို</span><br><em><span th:text="#{landing.026}">လွယ်ကူစွာ စစ်ဆေးနိုင်ပါသည်။</span></em></h2>
-        <p class="hero-subtitle"><span th:text="#{landing.027}">ဆေးရုံတွေရဲ့ ရရှိနိုင်တဲ့ သွေးအမျိုးအစားနဲ့ လက်ကျန်အခြေအနေကို ကြည့်ရှုပြီး လိုအပ်ချက်အလိုက် ပိုမိုမြန်ဆန်စွာ ဆုံးဖြတ်နိုင်စေပါတယ်။</span></p>
-        <div class="hero-cta"><a href="/signup" class="btn btn-hero-primary"><i class="fas fa-hospital"></i> <span th:text="#{landing.028}">သွေးရရှိနိုင်ရာ ရှာဖွေရန်</span></a><a href="#how-it-works" class="btn btn-hero-ghost"><span th:text="#{landing.029}">အသေးစိတ် လေ့လာရန်</span></a></div>
-       </div>
-       <div class="hero-visual" aria-hidden="true"><div class="hero-orbit compact"><div class="hero-orbit-ring ring-one"></div><div class="hero-orbit-ring ring-two"></div><div class="hero-core"><i class="fas fa-chart-simple"></i><span><span th:text="#{landing.030}">SYNC</span></span></div><div class="hero-float-card card-one"><i class="fas fa-droplet"></i><b><span th:text="#{landing.031}">Blood</span></b><small><span th:text="#{landing.032}">Inventory</span></small></div><div class="hero-float-card card-two"><i class="fas fa-database"></i><b><span th:text="#{landing.033}">Data</span></b><small><span th:text="#{landing.034}">Updated</span></small></div></div></div>
-      </div>
-    </div>
-   </div>
-   <div class="carousel-item">
-    <div class="hero-slide hero-slide-3">
-      <div class="hero-slide-bg"></div><div class="hero-pattern"></div>
-      <div class="container hero-layout">
-       <div class="hero-glass-card">
-        <span class="hero-kicker"><i class="fas fa-bolt"></i> <span th:text="#{landing.035}">Emergency Response</span></span>
-        <h2 class="hero-title"><span th:text="#{landing.036}">အရေးပေါ်သွေးလိုအပ်ချက်ကို</span><br><em><span th:text="#{landing.037}">မှန်ကန်တဲ့သူနဲ့ မြန်မြန်ချိတ်ဆက်ပါ။</span></em></h2>
-        <p class="hero-subtitle"><span th:text="#{landing.038}">လိုအပ်တဲ့ သွေးအမျိုးအစားနဲ့ ကိုက်ညီနိုင်တဲ့ လှူရှင်တွေကို ချိတ်ဆက်ပေးပြီး အရေးပေါ်အခြေအနေမှာ ဆက်သွယ်လုပ်ဆောင်နိုင်စေပါတယ်။</span></p>
-        <div class="hero-cta"><a href="/signup" class="btn btn-hero-primary"><i class="fas fa-user-plus"></i> <span th:text="#{landing.039}">ကွန်ရက်တွင် ပါဝင်ရန်</span></a><a href="#knowledge" class="btn btn-hero-ghost"><span th:text="#{landing.040}">သိကောင်းစရာများ</span></a></div>
-       </div>
-       <div class="hero-visual" aria-hidden="true"><div class="hero-orbit compact"><div class="hero-orbit-ring ring-one"></div><div class="hero-orbit-ring ring-two"></div><div class="hero-core"><i class="fas fa-bolt"></i><span><span th:text="#{landing.041}">FAST</span></span></div><div class="hero-float-card card-one"><i class="fas fa-bell"></i><b><span th:text="#{landing.022}">Alert</span></b><small><span th:text="#{landing.042}">Sent now</span></small></div><div class="hero-float-card card-three"><i class="fas fa-location-dot"></i><b><span th:text="#{landing.043}">Nearby</span></b><small><span th:text="#{landing.044}">Matched</span></small></div></div></div>
-      </div>
-    </div>
-   </div>
-  </div>
-  <div class="carousel-indicators-custom"><button type="button" data-bs-target="#heroSlides" data-bs-slide-to="0" class="active" aria-label="Slide 1" th:aria-label="#{landing.slide(1)}"></button><button type="button" data-bs-target="#heroSlides" data-bs-slide-to="1" aria-label="Slide 2" th:aria-label="#{landing.slide(2)}"></button><button type="button" data-bs-target="#heroSlides" data-bs-slide-to="2" aria-label="Slide 3" th:aria-label="#{landing.slide(3)}"></button></div>
- </div>
-</header>
+    </section>
 
-<section id="about" class="section modern-section about-section">
- <div class="container">
-  <div class="section-header reveal-head"><h2><span class="about-highlight-one"><span th:text="#{landing.045}">လိုအပ်သူနဲ့</span></span> <span class="about-highlight-two"><span th:text="#{landing.046}">ကူညီနိုင်သူကို</span></span> <span th:text="#{landing.047}">တစ်နေရာတည်းမှာ ချိတ်ဆက်ပေးခြင်း</span></h2><p><span th:text="#{landing.048}">သွေးရှာဖွေခြင်း၊ လှူဒါန်းခြင်းနဲ့ ဆေးရုံလိုအပ်ချက်တွေကို ပိုမိုရိုးရှင်းစွာ စီမံနိုင်အောင် ဖန်တီးထားတဲ့ platform ဖြစ်ပါတယ်။</span></p></div>
-  <div class="about-bento">
-   <article class="feature-panel panel-red reveal-item"><div class="panel-icon"><i class="fas fa-magnifying-glass"></i></div><span>01</span><h3><span th:text="#{landing.049}">သွေးရှာဖွေပါ</span></h3><p><span th:text="#{landing.050}">လိုအပ်တဲ့ သွေးအမျိုးအစားနဲ့ မိတ်ဖက်ဆေးရုံတွေကို အလွယ်တကူ ရှာဖွေနိုင်ပါတယ်။</span></p><div class="panel-line"></div></article>
-   <article class="feature-panel panel-dark reveal-item"><div class="panel-icon"><i class="fas fa-hand-holding-heart"></i></div><span>02</span><h3><span th:text="#{landing.051}">သွေးလှူဒါန်းပါ</span></h3><p><span th:text="#{landing.052}">လှူဒါန်းမှုကို စနစ်တကျ မှတ်တမ်းတင်ပြီး လိုအပ်သူများထံ ရောက်ရှိစေရန် ကူညီပေးပါတယ်။</span></p><div class="panel-line"></div></article>
-   <article class="feature-panel panel-light reveal-item"><div class="panel-icon"><i class="fas fa-hospital"></i></div><span>03</span><h3><span th:text="#{landing.053}">ဆေးရုံနှင့် ချိတ်ဆက်ပါ</span></h3><p><span th:text="#{landing.054}">ဆေးရုံများက သွေးလက်ကျန်နဲ့ လိုအပ်ချက်တွေကို တစ်နေရာတည်းက စီမံနိုင်ပါတယ်။</span></p><div class="panel-line"></div></article>
-  </div>
- </div>
-</section>
+    <section class="landing-section how-section" id="how-it-works" aria-labelledby="how-heading">
+        <div class="container">
+            <div class="section-intro"><span class="section-kicker" th:text="#{landing.how.kicker}">လုပ်ဆောင်ပုံ</span><h2 id="how-heading" th:text="#{landing.how.heading}">ရိုးရှင်းသော အဆင့် ၃ ဆင့်</h2><p th:text="#{landing.how.description}">အကောင့်ဖွင့်ပြီး သင့်လိုအပ်ချက်နှင့် ကိုက်ညီသည့် လုပ်ဆောင်ချက်ကို ရွေးပါ။</p></div>
+            <div class="steps-grid">
+                <article class="step-card"><span class="step-number">01</span><div class="step-icon"><i class="fas fa-user-plus" aria-hidden="true"></i></div><h3 th:text="#{landing.how.step1.title}">အကောင့်ဖွင့်ပါ</h3><p th:text="#{landing.how.step1.body}">သင့်အချက်အလက်များကို ဖြည့်ပြီး စတင်အသုံးပြုပါ။</p></article>
+                <article class="step-card"><span class="step-number">02</span><div class="step-icon"><i class="fas fa-arrows-rotate" aria-hidden="true"></i></div><h3 th:text="#{landing.how.step2.title}">လုပ်ဆောင်ချက် ရွေးပါ</h3><p th:text="#{landing.how.step2.body}">လှူဒါန်းရန် သို့မဟုတ် သွေးတောင်းခံရန် ရွေးပါ။</p></article>
+                <article class="step-card"><span class="step-number">03</span><div class="step-icon"><i class="fas fa-hospital" aria-hidden="true"></i></div><h3 th:text="#{landing.how.step3.title}">ဆေးရုံနှင့် ချိတ်ဆက်ပါ</h3><p th:text="#{landing.how.step3.body}">သင့်လုပ်ဆောင်ချက်ကို ဆေးရုံအက်ဒမင်က စစ်ဆေးပါမည်။</p></article>
+            </div>
+        </div>
+    </section>
 
-<section id="how-it-works" class="section section-alt process-section">
- <div class="container">
-  <div class="section-header reveal-head"><h2><span th:text="#{landing.055}">ရိုးရှင်းတဲ့</span> <span><span th:text="#{landing.056}">အဆင့် ၃ ဆင့်</span></span></h2><p><span th:text="#{landing.057}">အကောင့်ဖွင့်ခြင်းကနေ ကူညီပေးနိုင်တဲ့အချိန်အထိ လုပ်ငန်းစဉ်ကို ရှင်းလင်းပြီး လွယ်ကူအောင် စီမံထားပါတယ်။</span></p></div>
-  <div class="process-track">
-   <article class="process-item reveal-item"><div class="process-number">01</div><div class="process-icon"><i class="fas fa-user-plus"></i></div><div><span><span th:text="#{landing.058}">စတင်ပါ</span></span><h3><span th:text="#{landing.059}">အကောင့်ဖွင့်ပါ</span></h3><p><span th:text="#{landing.060}">ကိုယ်ရေးအချက်အလက်နဲ့ သွေးအမျိုးအစားကို ထည့်သွင်းပြီး စတင်အသုံးပြုပါ။</span></p></div></article>
-   <div class="process-connector"><i class="fas fa-arrow-right"></i></div>
-   <article class="process-item reveal-item"><div class="process-number">02</div><div class="process-icon"><i class="fas fa-arrows-rotate"></i></div><div><span><span th:text="#{landing.061}">ချိတ်ဆက်ပါ</span></span><h3><span th:text="#{landing.062}">လှူမည် သို့မဟုတ် တောင်းမည်</span></h3><p><span th:text="#{landing.063}">လိုအပ်ချက်နဲ့ ကိုက်ညီတဲ့ လုပ်ဆောင်ချက်ကို ရွေးချယ်ပါ။</span></p></div></article>
-   <div class="process-connector"><i class="fas fa-arrow-right"></i></div>
-   <article class="process-item reveal-item"><div class="process-number">03</div><div class="process-icon"><i class="fas fa-heart"></i></div><div><span><span th:text="#{landing.064}">ရလဒ်</span></span><h3><span th:text="#{landing.065}">အသက်ကယ်ပါ</span></h3><p><span th:text="#{landing.066}">မှန်ကန်တဲ့အချိန်မှာ မှန်ကန်တဲ့လူနဲ့ ချိတ်ဆက်ပြီး ကူညီပေးပါ။</span></p></div></article>
-  </div>
- </div>
-</section>
+    <section class="landing-section about-section" id="about" aria-labelledby="about-heading">
+        <div class="container about-grid">
+            <div class="about-copy"><span class="section-kicker" th:text="#{landing.about.kicker}">RedHope အကြောင်း</span><h2 id="about-heading" th:text="#{landing.about.heading}">လှူဒါန်းသူ၊ လိုအပ်သူနှင့် ဆေးရုံကို ချိတ်ဆက်ပေးခြင်း</h2><p th:text="#{landing.about.description}">RedHope သည် သွေးလှူဒါန်းမှုနှင့် တောင်းခံမှုကို ဆေးရုံများနှင့် စနစ်တကျ ချိတ်ဆက်ပေးသည်။</p><a class="text-link" th:href="@{/signup}"><span th:text="#{landing.about.action}">စတင်အသုံးပြုရန်</span><i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+            <div class="benefit-grid">
+                <article class="benefit-card"><span class="benefit-icon"><i class="fas fa-user-group" aria-hidden="true"></i></span><h3 th:text="#{landing.about.people.title}">လူတိုင်းအတွက်</h3><p th:text="#{landing.about.people.body}">လှူဒါန်းရန် သို့မဟုတ် လိုအပ်ချက်တင်ရန် ရိုးရှင်းသောနေရာတစ်ခု။</p></article>
+                <article class="benefit-card"><span class="benefit-icon"><i class="fas fa-hospital-user" aria-hidden="true"></i></span><h3 th:text="#{landing.about.hospitals.title}">ဆေးရုံများအတွက်</h3><p th:text="#{landing.about.hospitals.body}">တောင်းခံမှုနှင့် သွေးလက်ကျန်ကို စီမံရန် နေရာတစ်ခု။</p></article>
+            </div>
+        </div>
+    </section>
 
-<section id="knowledge" class="section modern-section knowledge-section">
- <div class="container">
-  <div class="section-header reveal-head"><h2><span th:text="#{landing.067}">သွေးအကြောင်း</span> <span><span th:text="#{landing.068}">သိထားသင့်တာများ</span></span></h2></div>
-  <div class="knowledge-grid">
-   <article class="knowledge-modern reveal-item accent-red"><div class="knowledge-top"><div class="knowledge-icon"><i class="fas fa-droplet"></i></div><span>01</span></div><h3><span th:text="#{landing.069}">သွေးအမျိုးအစား</span></h3><p><span th:text="#{landing.070}">A, B, AB, O နဲ့ Rh (+ / −) ကို အခြေခံပြီး သွေးအမျိုးအစား ၈ မျိုးရှိပါတယ်။</span></p><div class="knowledge-more"><p><span th:text="#{landing.071}">A+, A−, B+, B−, AB+, AB−, O+, O− ဆိုပြီး ခွဲခြားပါတယ်။ သွေးသွင်းရာမှာ ကိုက်ညီတဲ့ သွေးအမျိုးအစားကို စစ်ဆေးရွေးချယ်ဖို့ အရေးကြီးပါတယ်။</span></p></div><button class="see-more" type="button"><span th:text="#{landing.072}">အသေးစိတ်ကြည့်ရန်</span> <i class="fas fa-arrow-right"></i></button></article>
-   <article class="knowledge-modern reveal-item accent-gold"><div class="knowledge-top"><div class="knowledge-icon"><i class="fas fa-clock"></i></div><span>02</span></div><h3><span th:text="#{landing.073}">လှူဒါန်းချိန်</span></h3><p><span th:text="#{landing.074}">နောက်တစ်ကြိမ်လှူနိုင်မယ့်အချိန်က ဒေသဆိုင်ရာ သွေးလှူဌာနရဲ့ စည်းမျဉ်းနဲ့ ကျန်းမာရေးအခြေအနေပေါ် မူတည်ပါတယ်။</span></p><div class="knowledge-more"><p><span th:text="#{landing.075}">WHO အရ သွေးနီဆဲလ်လှူဒါန်းမှုကို အများအားဖြင့် ၈–၁၂ ပတ်ခြားနိုင်ပါတယ်။ အတိအကျကို ကိုယ့်ဒေသသွေးလှူဝန်ဆောင်မှုရဲ့ ညွှန်ကြားချက်အတိုင်း လိုက်နာပါ။</span></p></div><button class="see-more" type="button"><span th:text="#{landing.072}">အသေးစိတ်ကြည့်ရန်</span> <i class="fas fa-arrow-right"></i></button></article>
-   <article class="knowledge-modern reveal-item accent-blue"><div class="knowledge-top"><div class="knowledge-icon"><i class="fas fa-shield-heart"></i></div><span>03</span></div><h3><span th:text="#{landing.076}">ဘေးကင်းရေး</span></h3><p><span th:text="#{landing.077}">လှူဒါန်းမီ ကိုယ်ကျန်းမာရေးကို စစ်ဆေးပြီး ကျန်းမာနေချိန်မှာသာ လှူဒါန်းပါ။</span></p><div class="knowledge-more"><p><span th:text="#{landing.078}">အဖျား၊ အအေးမိ၊ လည်ချောင်းနာ၊ အစာအိမ်အူလမ်းကြောင်းပိုးဝင်ခြင်းလို အခြေအနေတွေရှိရင် မလှူသင့်ပါ။ သွေးလှူဌာနရဲ့ စစ်ဆေးမှုနဲ့ ညွှန်ကြားချက်ကို လိုက်နာပါ။</span></p></div><button class="see-more" type="button"><span th:text="#{landing.072}">အသေးစိတ်ကြည့်ရန်</span> <i class="fas fa-arrow-right"></i></button></article>
-   <article class="knowledge-modern reveal-item accent-teal"><div class="knowledge-top"><div class="knowledge-icon"><i class="fas fa-people-group"></i></div><span>04</span></div><h3><span th:text="#{landing.079}">ဘယ်သူတွေ လှူနိုင်လဲ</span></h3><p><span th:text="#{landing.080}">အများအားဖြင့် အသက် ၁၈–၆၅ နှစ်၊ ကိုယ်အလေးချိန် အနည်းဆုံး ၅၀ ကီလိုဂရမ်နဲ့ ကျန်းမာသူတွေက စတင်စစ်ဆေးနိုင်ပါတယ်။</span></p><div class="knowledge-more"><p><span th:text="#{landing.081}">WHO ရဲ့ အခြေခံလမ်းညွှန်ချက်အရ အသက် ၁၈–၆၅ နှစ်နဲ့ ကိုယ်အလေးချိန် ၅၀ ကီလိုဂရမ်အနည်းဆုံး ဖြစ်ရပါတယ်။ နိုင်ငံအလိုက် စည်းမျဉ်းကွာနိုင်ပြီး နောက်ဆုံးအတည်ပြုချက်ကို သွေးလှူဌာနက ကျန်းမာရေးစစ်ဆေးပြီး ဆုံးဖြတ်ပါတယ်။</span></p></div><button class="see-more" type="button"><span th:text="#{landing.072}">အသေးစိတ်ကြည့်ရန်</span> <i class="fas fa-arrow-right"></i></button></article>
-  </div>
- </div>
-</section>
+    <section class="landing-section knowledge-section" id="knowledge" aria-labelledby="knowledge-heading">
+        <div class="container knowledge-panel"><div class="knowledge-icon"><i class="fas fa-shield-heart" aria-hidden="true"></i></div><div><span class="section-kicker" th:text="#{landing.knowledge.kicker}">သိထားရန်</span><h2 id="knowledge-heading" th:text="#{landing.knowledge.heading}">သွေးလှူဒါန်းမှုတွင် ဘေးကင်းရေးကို ဦးစားပေးပါ</h2><p th:text="#{landing.knowledge.body}">လှူဒါန်းနိုင်မှုစည်းမျဉ်းများသည် နေရာအလိုက် ကွာခြားနိုင်သည်။ သင့်ဒေသရှိ သွေးလှူဝန်ဆောင်မှု၏ လမ်းညွှန်ချက်ကို လိုက်နာပါ။</p><a href="https://www.who.int/campaigns/world-blood-donor-day/who-can-give-blood" target="_blank" rel="noopener noreferrer"><span th:text="#{landing.knowledge.link}">WHO လမ်းညွှန်ချက် ဖတ်ရန်</span><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div></div>
+    </section>
 
-<section class="section emergency-section">
- <div class="container"><div class="emergency-shell reveal-item"><div class="emergency-copy"><span class="section-label light"><span th:text="#{landing.082}">အရေးပေါ် လိုအပ်ချက်</span></span><h2><span th:text="#{landing.083}">အချိန်တိုင်း အရေးကြီးတဲ့အချိန်မှာ</span> <span><span th:text="#{landing.084}">မြန်မြန်တုံ့ပြန်နိုင်ဖို့</span></span></h2><p><span th:text="#{landing.085}">အရေးပေါ်လိုအပ်ချက်တွေကို ကိုက်ညီတဲ့ သွေးလှူရှင်များနဲ့ မြန်မြန်ချိတ်ဆက်ပေးနိုင်ဖို့ RedHope က ကူညီပေးပါတယ်။</span></p><a href="/signup" class="btn emergency-btn"><span th:text="#{landing.086}">RedHope တွင် ပါဝင်ရန်</span> <i class="fas fa-arrow-right"></i></a></div><div class="emergency-visual" aria-hidden="true"><div class="pulse-ring"></div><div class="pulse-ring second"></div><div class="emergency-core"><i class="fas fa-bell"></i></div><span class="em-dot e1"></span><span class="em-dot e2"></span><span class="em-dot e3"></span></div></div></div>
-</section>
+    <section class="final-cta" aria-labelledby="cta-heading"><div class="container final-cta-inner"><div><span class="section-kicker" th:text="#{landing.cta.kicker}">အတူတကွ ကူညီကြပါစို့</span><h2 id="cta-heading" th:text="#{landing.cta.heading}">ယနေ့ပဲ RedHope တွင် စတင်ပါ</h2><p th:text="#{landing.cta.body}">အကောင့်ဖွင့်ပြီး လှူဒါန်းမှု သို့မဟုတ် လိုအပ်ချက်တင်ခြင်းကို စတင်နိုင်ပါသည်။</p></div><a class="button button-light" th:href="@{/signup}"><span th:text="#{landing.cta.action}">အကောင့်ဖွင့်ရန်</span><i class="fas fa-arrow-right" aria-hidden="true"></i></a></div></section>
+</main>
 
-<section class="section network-section">
- <div class="container"><div class="network-layout"><div class="network-copy reveal-item"><span class="section-label"><span th:text="#{landing.011}">RedHope Network</span></span><h2><span th:text="#{landing.087}">သွေးလိုအပ်ချက်ကို</span> <span><span th:text="#{landing.088}">ကွန်ရက်တစ်ခုလို</span></span> <span th:text="#{landing.089}">ချိတ်ဆက်ထားပါတယ်</span></h2><p><span th:text="#{landing.090}">သွေးလှူရှင်၊ လိုအပ်သူနဲ့ ကျန်းမာရေးအဖွဲ့အစည်းတွေကို တစ်နေရာတည်းမှာ ချိတ်ဆက်ပေးတဲ့ digital network ဖြစ်ပါတယ်။</span></p><div class="network-points"><span><i class="fas fa-circle-check"></i> <span th:text="#{landing.020}">Donor</span></span><span><i class="fas fa-circle-check"></i> <span th:text="#{landing.018}">Hospital</span></span><span><i class="fas fa-circle-check"></i> <span th:text="#{landing.091}">Request</span></span></div></div><div class="network-visual reveal-item" aria-hidden="true"><div class="network-grid"></div><div class="network-line nl1"></div><div class="network-line nl2"></div><div class="network-line nl3"></div><div class="network-node node-main"><i class="fas fa-heart-pulse"></i></div><div class="network-node node-one"><i class="fas fa-user"></i></div><div class="network-node node-two"><i class="fas fa-hospital"></i></div><div class="network-node node-three"><i class="fas fa-droplet"></i></div><div class="network-orb"></div></div></div></div>
-</section>
-
-<section class="section sponsor-section" id="sponsors">
- <div class="container"><div class="section-header reveal-head"><span class="section-label"><span th:text="#{landing.011}">RedHope Network</span></span><h2><span th:text="#{landing.092}">ကျန်းမာရေးကွန်ရက်နဲ့</span> <span><span th:text="#{landing.093}">အတူတကွ လက်တွဲခြင်း</span></span></h2><p><span th:text="#{landing.094}">သွေးလှူရှင်များ၊ လိုအပ်သူများနဲ့ ကျန်းမာရေးကဏ္ဍမှ ပူးပေါင်းပါဝင်သူတွေကို ယုံကြည်စိတ်ချရတဲ့ ကွန်ရက်တစ်ခုအဖြစ် ချိတ်ဆက်ပေးပါတယ်။</span></p></div></div>
- <div class="container sponsor-carousel"><div id="sponsorCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="4200">
-  <div class="carousel-inner">
-   <div class="carousel-item active"><div class="row g-4 justify-content-center"><div class="col-md-4"><article class="hospital-card reveal-item"><div class="hospital-icon red"><i class="fas fa-hospital"></i></div><div><span>01</span><h3><span th:text="#{landing.095}">HealthFirst Network</span></h3><p><span th:text="#{landing.096}">သွေးလက်ကျန်နဲ့ ဆေးရုံလိုအပ်ချက်တွေကို ချိတ်ဆက်စီမံပေးပါတယ်။</span></p><button class="hospital-more" type="button"><span th:text="#{landing.097}">အသေးစိတ်လေ့လာရန်</span> <i class="fas fa-arrow-right"></i></button></div></article></div><div class="col-md-4"><article class="hospital-card reveal-item"><div class="hospital-icon blue"><i class="fas fa-flask"></i></div><div><span>02</span><h3><span th:text="#{landing.098}">MediTrust Labs</span></h3><p><span th:text="#{landing.099}">သွေးစစ်ဆေးခြင်းနဲ့ လုံခြုံရေးလုပ်ငန်းစဉ်တွေမှာ ပံ့ပိုးပေးပါတယ်။</span></p><button class="hospital-more" type="button"><span th:text="#{landing.097}">အသေးစိတ်လေ့လာရန်</span> <i class="fas fa-arrow-right"></i></button></div></article></div><div class="col-md-4"><article class="hospital-card reveal-item"><div class="hospital-icon gold"><i class="fas fa-hand-holding-medical"></i></div><div><span>03</span><h3><span th:text="#{landing.100}">CareConnect Foundation</span></h3><p><span th:text="#{landing.101}">လူထုသွေးလှူဒါန်းမှုနဲ့ အသိပညာပေးအစီအစဉ်တွေကို ပံ့ပိုးပေးပါတယ်။</span></p><button class="hospital-more" type="button"><span th:text="#{landing.097}">အသေးစိတ်လေ့လာရန်</span> <i class="fas fa-arrow-right"></i></button></div></article></div></div></div>
-   <div class="carousel-item"><div class="row g-4 justify-content-center"><div class="col-md-4"><article class="hospital-card reveal-item"><div class="hospital-icon teal"><i class="fas fa-heart-pulse"></i></div><div><span>04</span><h3><span th:text="#{landing.102}">CardioVascular Institute</span></h3><p><span th:text="#{landing.103}">ကျန်းမာရေးသုတေသနနဲ့ အသိပညာပေးလုပ်ငန်းတွေကို ပံ့ပိုးပေးပါတယ်။</span></p><button class="hospital-more" type="button"><span th:text="#{landing.097}">အသေးစိတ်လေ့လာရန်</span> <i class="fas fa-arrow-right"></i></button></div></article></div><div class="col-md-4"><article class="hospital-card reveal-item"><div class="hospital-icon purple"><i class="fas fa-microscope"></i></div><div><span>05</span><h3><span th:text="#{landing.104}">BioGenesis Research</span></h3><p><span th:text="#{landing.105}">သွေးထိန်းသိမ်းမှုနဲ့ ကိုက်ညီမှုဆိုင်ရာ နည်းပညာတွေကို ပံ့ပိုးပေးပါတယ်။</span></p><button class="hospital-more" type="button"><span th:text="#{landing.097}">အသေးစိတ်လေ့လာရန်</span> <i class="fas fa-arrow-right"></i></button></div></article></div><div class="col-md-4"><article class="hospital-card reveal-item"><div class="hospital-icon red"><i class="fas fa-truck-medical"></i></div><div><span>06</span><h3><span th:text="#{landing.106}">RapidResponse Medical</span></h3><p><span th:text="#{landing.107}">အရေးပေါ်လိုအပ်ချက်တွေအတွက် မြန်ဆန်တဲ့ ပို့ဆောင်ရေးကို ကူညီပေးပါတယ်။</span></p><button class="hospital-more" type="button"><span th:text="#{landing.097}">အသေးစိတ်လေ့လာရန်</span> <i class="fas fa-arrow-right"></i></button></div></article></div></div></div>
-  </div><button class="carousel-control-prev sponsor-arrow" type="button" data-bs-target="#sponsorCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span><span class="visually-hidden"><span th:text="#{landing.108}">ယခင်</span></span></button><button class="carousel-control-next sponsor-arrow" type="button" data-bs-target="#sponsorCarousel" data-bs-slide="next"><span class="carousel-control-next-icon"></span><span class="visually-hidden"><span th:text="#{landing.109}">ရှေ့သို့</span></span></button>
- </div></div>
-</section>
-
-<section class="cta-section"><div class="container"><span class="section-label light"><span th:text="#{landing.002}">RedHope</span></span><h2><span th:text="#{landing.110}">ကူညီဖို့ အဆင်သင့်ဖြစ်ပြီလား။</span></h2><p><span th:text="#{landing.111}">သွေးလှူရှင်တစ်ယောက်အနေနဲ့ ပါဝင်ပြီး လိုအပ်နေသူတစ်ယောက်အတွက် အရေးကြီးတဲ့အကူအညီ ဖြစ်လာနိုင်ပါတယ်။</span></p><div class="d-flex justify-content-center gap-3 flex-wrap"><a href="/signup" class="btn btn-primary btn-lg"><i class="fas fa-user-plus me-2"></i><span th:text="#{landing.112}">အကောင့်သစ်ဖွင့်ရန်</span></a><a href="/login" class="btn btn-outline-light btn-lg"><i class="fas fa-right-to-bracket me-2"></i><span th:text="#{landing.113}">အကောင့်ဝင်ရန်</span></a></div></div></section>
-<button class="back-to-top" id="backToTop" aria-label="အပေါ်သို့ပြန်သွားရန်" th:aria-label="#{landing.backToTop}"><i class="fas fa-arrow-up"></i></button>
-
-<footer class="compact-footer" id="contact"><div class="container"><div class="row align-items-center g-4"><div class="col-md-5"><div class="footer-brand"><i class="fas fa-heart-pulse"></i> <span th:text="#{landing.002}">RedHope</span></div><p class="footer-tagline"><span th:text="#{landing.114}">Connecting blood donors and hospitals in real time to help save lives.</span></p><div class="footer-social"><a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a><a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a><a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a><a href="#" aria-label="Telegram"><i class="fab fa-telegram"></i></a><a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a></div></div><div class="col-md-7"><ul class="footer-links"><li><a href="/signup"><span th:text="#{landing.115}">Donate Blood</span></a></li><li><a href="/signup"><span th:text="#{landing.116}">Request Blood</span></a></li><li><a href="#how-it-works"><span th:text="#{landing.117}">How It Works</span></a></li><li><a href="#knowledge"><span th:text="#{landing.118}">Blood Donation Knowledge</span></a></li><li><a href="#about"><span th:text="#{landing.119}">About</span></a></li><li><a href="#contact"><span th:text="#{landing.120}">Contact</span></a></li></ul></div></div><div class="footer-bottom"><p class="mb-0"><span th:text="#{landing.121}">&copy; 2026 RedHope. All rights reserved. Built with care to help save lives.</span></p></div></div></footer>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<footer class="landing-footer"><div class="container footer-inner"><div><a class="footer-brand" th:href="@{/}"><i class="fas fa-heart-pulse" aria-hidden="true"></i>RedHope</a><p th:text="#{landing.footer.description}">သွေးလှူရှင်များနှင့် ဆေးရုံများကို ချိတ်ဆက်ပေးပါသည်။</p></div><div class="footer-links"><a href="#about" th:text="#{landing.nav.about}">အကြောင်းအရာ</a><a href="#how-it-works" th:text="#{landing.nav.how}">လုပ်ဆောင်ပုံ</a><a th:href="@{/login}" th:text="#{landing.nav.signin}">အကောင့်ဝင်ရန်</a></div></div><div class="container footer-bottom"><small th:text="#{landing.footer.copyright}">© 2026 RedHope။ မူပိုင်ခွင့်များကို လက်ဝယ်ထားရှိပါသည်။</small></div></footer>
 <script>
-document.addEventListener('DOMContentLoaded', function(){
- const nav=document.getElementById('mainNav');
- const back=document.getElementById('backToTop');
- function onScroll(){nav && nav.classList.toggle('scrolled',window.scrollY>30); if(back) back.classList.toggle('visible',window.scrollY>550);}
- window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
- document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){const id=this.getAttribute('href'); if(id==='#') return; const t=document.querySelector(id); if(!t)return; e.preventDefault(); window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-(nav?nav.offsetHeight:0)-10,behavior:'smooth'}); const c=document.getElementById('navbarNav'); if(c && c.classList.contains('show')){const inst=bootstrap.Collapse.getInstance(c); if(inst)inst.hide();}});});
- if(back) back.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
- const items=document.querySelectorAll('.reveal-item,.reveal-head');
- if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>{entries.forEach(entry=>{entry.target.classList.toggle('is-visible',entry.isIntersecting);});},{threshold:.14,rootMargin:'0px 0px -70px 0px'});items.forEach((el,i)=>{el.style.setProperty('--delay',(i%4)*70+'ms');io.observe(el);});}else items.forEach(el=>el.classList.add('is-visible'));
-  document.querySelectorAll('.see-more').forEach(btn=>btn.addEventListener('click',()=>{const card=btn.closest('.knowledge-modern'); const expanded=card.classList.toggle('expanded'); const label=btn.querySelector('span'); const icon=btn.querySelector('i'); if(label)label.textContent=expanded?document.body.dataset.collapseLabel:document.body.dataset.expandLabel; if(icon)icon.className=expanded?'fas fa-arrow-up':'fas fa-arrow-right';}));
- const navLinks=document.querySelectorAll('.landing-nav .nav-link'); const sections=[...navLinks].map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean); function active(){let current='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-(nav?nav.offsetHeight:0)-100) current='#'+s.id;});navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')===current));} window.addEventListener('scroll',active,{passive:true});active();
-});
+    (function () {
+        const toggle = document.querySelector('.landing-nav .navbar-toggler');
+        const menu = document.getElementById('landingMenu');
+        if (!toggle || !menu) return;
+        toggle.addEventListener('click', function () {
+            const expanded = toggle.getAttribute('aria-expanded') === 'true';
+            toggle.setAttribute('aria-expanded', String(!expanded));
+            menu.classList.toggle('show', !expanded);
+        });
+        menu.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                if (window.innerWidth < 992) {
+                    menu.classList.remove('show');
+                    toggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+        });
+    })();
 </script>
-</body></html>
+</body>
+</html>

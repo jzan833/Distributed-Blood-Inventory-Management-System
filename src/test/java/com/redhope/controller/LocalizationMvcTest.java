@@ -65,7 +65,10 @@ class LocalizationMvcTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("<html lang=\"my\"")))
                 .andExpect(content().string(containsString("သွေးတစ်စက်ချင်းစီဖြင့်")))
-                .andExpect(content().string(containsString("?lang=en")));
+                .andExpect(content().string(containsString("?lang=en")))
+                .andExpect(content().string(containsString("href=\"#main\"")))
+                .andExpect(content().string(containsString("href=\"/signup\"")))
+                .andExpect(content().string(not(containsString("href=\"#\""))));
     }
 
     @Test
