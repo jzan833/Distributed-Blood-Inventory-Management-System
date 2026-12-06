@@ -29,8 +29,9 @@ function startCountdown(endDate) {
             if (countdownEl) {
                 countdownEl.innerHTML =
                     '<div class="alert alert-success mb-0">' +
-                    '<i class="fas fa-check-circle me-2"></i>You are now eligible to donate!' +
+                    '<i class="fas fa-check-circle me-2"></i><span class="countdown-ready"></span>' +
                     '</div>';
+                countdownEl.querySelector('.countdown-ready').textContent = document.body.dataset.countdownReady || '';
             }
             return;
         }
@@ -46,31 +47,35 @@ function startCountdown(endDate) {
                 '<div class="countdown-item mx-auto">' +
                     '<span class="countdown-digit" id="countdown-days">' + padZero(days) + '</span>' +
                 '</div>' +
-                '<div class="countdown-label">Days</div>' +
+                '<div class="countdown-label" id="countdown-days-label"></div>' +
             '</div>' +
             '<div class="col-3 col-md-2 col-lg-2 text-center">' +
                 '<div class="countdown-item mx-auto">' +
                     '<span class="countdown-digit" id="countdown-hours">' + padZero(hours) + '</span>' +
                 '</div>' +
-                '<div class="countdown-label">Hours</div>' +
+                '<div class="countdown-label" id="countdown-hours-label"></div>' +
             '</div>' +
             '<div class="col-3 col-md-2 col-lg-2 text-center">' +
                 '<div class="countdown-item mx-auto">' +
                     '<span class="countdown-digit" id="countdown-minutes">' + padZero(minutes) + '</span>' +
                 '</div>' +
-                '<div class="countdown-label">Minutes</div>' +
+                '<div class="countdown-label" id="countdown-minutes-label"></div>' +
             '</div>' +
             '<div class="col-3 col-md-2 col-lg-2 text-center">' +
                 '<div class="countdown-item mx-auto">' +
                     '<span class="countdown-digit" id="countdown-seconds">' + padZero(seconds) + '</span>' +
                 '</div>' +
-                '<div class="countdown-label">Seconds</div>' +
+                '<div class="countdown-label" id="countdown-seconds-label"></div>' +
             '</div>' +
             '</div>';
 
         var countdownEl = document.getElementById('countdown-timer');
         if (countdownEl) {
             countdownEl.innerHTML = countdownHtml;
+            ['days', 'hours', 'minutes', 'seconds'].forEach(function(unit) {
+                document.getElementById('countdown-' + unit + '-label').textContent =
+                    document.body.dataset['countdown' + unit.charAt(0).toUpperCase() + unit.slice(1)] || '';
+            });
         }
     }
 

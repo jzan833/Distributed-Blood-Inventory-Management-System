@@ -1,48 +1,53 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="my" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - RedHope</title>
+    <title th:text="#{dashboard.001}">Dashboard - RedHope</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="/css/main.css" rel="stylesheet">
     <link href="/css/user.css" rel="stylesheet">
+    <link href="/css/language.css" rel="stylesheet">
 </head>
-<body class="user-page">
+<body class="user-page" th:data-countdown-ready="#{dashboard.countdown.ready}" th:data-countdown-days="#{dashboard.countdown.days}" th:data-countdown-hours="#{dashboard.countdown.hours}" th:data-countdown-minutes="#{dashboard.countdown.minutes}" th:data-countdown-seconds="#{dashboard.countdown.seconds}">
 
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg fixed-top user-nav" id="userNav">
         <div class="container">
             <a class="navbar-brand" href="/">
-                <i class="fas fa-heart-pulse"></i>RedHope
+                <i class="fas fa-heart-pulse"></i><span th:text="#{dashboard.002}">RedHope</span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#userNavbar"
-                    aria-controls="userNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    aria-controls="userNavbar" aria-expanded="false" aria-label="Toggle navigation" th:aria-label="#{navigation.toggle}">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="userNavbar">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item">
-                        <a class="nav-link active" href="/user/dashboard"><i class="fas fa-tachometer-alt me-1"></i> Dashboard</a>
+                        <a class="nav-link active" href="/user/dashboard"><i class="fas fa-tachometer-alt me-1"></i> <span th:text="#{dashboard.003}">Dashboard</span></a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/user/request-blood"><i class="fas fa-hand-holding-medical me-1"></i> သွေးတောင်းခံရန်</a>
+                        <a class="nav-link" href="/user/request-blood"><i class="fas fa-hand-holding-medical me-1"></i> <span th:text="#{dashboard.004}">သွေးတောင်းခံရန်</span></a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/user/donate-blood"><i class="fas fa-tint me-1"></i> သွေးလှူဒါန်းရန်</a>
+                        <a class="nav-link" href="/user/donate-blood"><i class="fas fa-tint me-1"></i> <span th:text="#{dashboard.005}">သွေးလှူဒါန်းရန်</span></a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/user/history"><i class="fas fa-history me-1"></i> မှတ်တမ်း</a>
+                        <a class="nav-link" href="/user/history"><i class="fas fa-history me-1"></i> <span th:text="#{dashboard.006}">မှတ်တမ်း</span></a>
                     </li>
                 </ul>
                 <div class="d-flex align-items-center user-area">
+                    <div class="language-switch" role="group" aria-label="Language" th:aria-label="#{language.select}">
+                        <a th:href="@{/user/dashboard(lang='my')}" th:classappend="${#locale.language == 'my'} ? 'active'" th:aria-current="${#locale.language == 'my'} ? 'true' : null">မြန်မာ</a>
+                        <a th:href="@{/user/dashboard(lang='en')}" th:classappend="${#locale.language == 'en'} ? 'active'" th:aria-current="${#locale.language == 'en'} ? 'true' : null">English</a>
+                    </div>
                     <div class="user-avatar" th:text="${userName.substring(0, 2).toUpperCase()}">JD</div>
                     <span class="user-name d-none d-sm-inline" th:text="${userName}">John Doe</span>
                     <form th:action="@{/logout}" method="post" class="d-inline">
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                         <button type="submit" class="btn-logout">
-                            <i class="fas fa-sign-out-alt"></i> <span class="d-none d-sm-inline">ထွက်မည်</span>
+                            <i class="fas fa-sign-out-alt"></i> <span class="d-none d-sm-inline"><span th:text="#{dashboard.007}">ထွက်မည်</span></span>
                         </button>
                     </form>
                 </div>
@@ -66,9 +71,9 @@
                     <div class="dashboard-hero red-hero">
                         <div class="row align-items-center">
                             <div class="col-md-8">
-                                <span class="section-label">Dashboard</span>
-                                <h1 th:text="'ပြန်လည်ကြိုဆိုပါတယ်, ' + ${userName}">ပြန်လည်ကြိုဆိုပါတယ်၊ John Doe</h1>
-                                <p class="mb-0">သင့်၏ သွေးလှူဒါန်းမှုနှင့် သွေးတောင်းခံမှုဆိုင်ရာ Dashboard — သွေးလှူဒါန်းနိုင်ခွင့် အခြေအနေကို စစ်ဆေးစောင့်ကြည့်ပါ၊ သွေးတောင်းခံမှုများကို စီမံခန့်ခွဲပါ၊ အသက်ပေါင်းများစွာကို ကယ်တင်ပါ။</p>
+                                <span class="section-label"><span th:text="#{dashboard.003}">Dashboard</span></span>
+                                <h1 th:text="#{dashboard.welcome(${userName})}">ပြန်လည်ကြိုဆိုပါတယ်၊ John Doe</h1>
+                                <p class="mb-0"><span th:text="#{dashboard.008}">သင့်၏ သွေးလှူဒါန်းမှုနှင့် သွေးတောင်းခံမှုဆိုင်ရာ Dashboard — သွေးလှူဒါန်းနိုင်ခွင့် အခြေအနေကို စစ်ဆေးစောင့်ကြည့်ပါ၊ သွေးတောင်းခံမှုများကို စီမံခန့်ခွဲပါ၊ အသက်ပေါင်းများစွာကို ကယ်တင်ပါ။</span></p>
                             </div>
                             <div class="col-md-4 text-md-end mt-3 mt-md-0">
                                 <span class="badge blood-type-badge"
@@ -89,7 +94,7 @@
                          th:data-next-eligible-date="${eligibility.nextEligibleDate != null ? #temporals.format(eligibility.nextEligibleDate, 'yyyy-MM-dd') : ''}">
                         <div class="text-center">
                             <h5 class="fw-semibold mb-3" style="color: var(--rh-slate-900);">
-                                <i class="fas fa-clipboard-check me-2" style="color: var(--rh-red);"></i>သွေးလှူဒါန်းနိုင်မှု အခြေအနေ
+                                <i class="fas fa-clipboard-check me-2" style="color: var(--rh-red);"></i><span th:text="#{dashboard.009}">သွေးလှူဒါန်းနိုင်မှု အခြေအနေ</span>
                             </h5>
                             <div th:if="${eligibility.eligible}" class="py-2">
                                 <div class="eligibility-ring-container">
@@ -103,16 +108,16 @@
                                         <div class="eligibility-ring-icon eligible">
                                             <i class="fas fa-check"></i>
                                         </div>
-                                        <div class="eligibility-status" style="color: var(--rh-red);">လှူဒါန်းနိုင်ပါသည်</div>
-                                        <div class="eligibility-subtitle">သွေးလှူဒါန်းရန် အသင့်ဖြစ်ပါပြီ</div>
+                                        <div class="eligibility-status" style="color: var(--rh-red);"><span th:text="#{dashboard.010}">လှူဒါန်းနိုင်ပါသည်</span></div>
+                                        <div class="eligibility-subtitle"><span th:text="#{dashboard.011}">သွေးလှူဒါန်းရန် အသင့်ဖြစ်ပါပြီ</span></div>
                                     </div>
                                 </div>
                                 <a href="/user/donate-blood" class="btn btn-primary btn-lg" style="border-radius: var(--rh-radius);">
-                                    <i class="fas fa-tint me-2"></i>ယခုပဲ သွေးလှူဒါန်းမည်
+                                    <i class="fas fa-tint me-2"></i><span th:text="#{dashboard.012}">ယခုပဲ သွေးလှူဒါန်းမည်</span>
                                 </a>
                                 <div th:if="${eligibility.lastDonationDate != null}" class="mt-3">
                                     <small class="text-muted">
-                                        နောက်ဆုံး သွေးလှူဒါန်းခဲ့သည့်ရက် -<span th:text="${#temporals.format(eligibility.lastDonationDate, 'MMM d, yyyy')}"></span>
+                                        <span th:text="#{dashboard.013}">နောက်ဆုံး သွေးလှူဒါန်းခဲ့သည့်ရက် -</span><span th:text="${#temporals.format(eligibility.lastDonationDate, 'MMM d, yyyy')}"></span>
                                     </small>
                                 </div>
                             </div>
@@ -128,22 +133,22 @@
                                         <div class="eligibility-ring-icon locked">
                                             <i class="fas fa-lock"></i>
                                         </div>
-                                        <div class="eligibility-status locked-status">မရသေးပါ</div>
-                                        <div class="eligibility-subtitle">သွေးလှူဒါန်းရန် မပြည့်မီသေးပါ</div>
+                                        <div class="eligibility-status locked-status"><span th:text="#{dashboard.014}">မရသေးပါ</span></div>
+                                        <div class="eligibility-subtitle"><span th:text="#{dashboard.015}">သွေးလှူဒါန်းရန် မပြည့်မီသေးပါ</span></div>
                                     </div>
                                 </div>
                                 <div id="countdown-timer" class="my-3"></div>
                                 <div th:if="${eligibility.lastDonationDate != null}" class="mt-3">
                                     <small class="text-muted">
-                                        နောက်ဆုံး သွေးလှူဒါန်းခဲ့သည့်ရက် -<span th:text="${#temporals.format(eligibility.lastDonationDate, 'MMM d, yyyy')}"></span>
+                                        <span th:text="#{dashboard.013}">နောက်ဆုံး သွေးလှူဒါန်းခဲ့သည့်ရက် -</span><span th:text="${#temporals.format(eligibility.lastDonationDate, 'MMM d, yyyy')}"></span>
                                     </small>
                                     <br>
                                     <small class="text-muted">
-                                        နောက်တစ်ကြိမ် သွေးလှူဒါန်းနိုင်မည့်ရက် -<span class="next-date" th:text="${#temporals.format(eligibility.nextEligibleDate, 'MMM d, yyyy')}"></span>
+                                        <span th:text="#{dashboard.016}">နောက်တစ်ကြိမ် သွေးလှူဒါန်းနိုင်မည့်ရက် -</span><span class="next-date" th:text="${#temporals.format(eligibility.nextEligibleDate, 'MMM d, yyyy')}"></span>
                                     </small>
                                 </div>
                                 <button class="btn btn-outline-secondary mt-3" disabled style="border-radius: var(--rh-radius);">
-                                    <i class="fas fa-tint-slash me-2"></i>သွေးလှူဒါန်းခွင့် ပိတ်ထားသည်
+                                    <i class="fas fa-tint-slash me-2"></i><span th:text="#{dashboard.017}">သွေးလှူဒါန်းခွင့် ပိတ်ထားသည်</span>
                                 </button>
                             </div>
                         </div>
@@ -153,7 +158,7 @@
                 <div class="col-lg-6 fade-in-up delay-2">
                     <div class="status-timeline">
                         <h5 class="fw-semibold mb-3" style="color: var(--rh-slate-900);">
-                            <i class="fas fa-list-alt me-2" style="color: var(--rh-red);"></i>တောင်းခံမှု အခြေအနေ
+                            <i class="fas fa-list-alt me-2" style="color: var(--rh-red);"></i><span th:text="#{dashboard.018}">တောင်းခံမှု အခြေအနေ</span>
                         </h5>
                         <div th:if="${stepper.showStepper}">
                             <div class="timeline">
@@ -162,8 +167,8 @@
                                         <i class="fas fa-file-alt"></i>
                                     </div>
                                     <div class="timeline-content">
-                                        <div class="timeline-title">ပေးပို့ပြီးပြီ</div>
-                                        <p class="timeline-desc">သင့်၏ တောင်းခံမှုကို အောင်မြင်စွာ ပေးပို့ပြီးပါပြီ။</p>
+                                        <div class="timeline-title"><span th:text="#{dashboard.019}">ပေးပို့ပြီးပြီ</span></div>
+                                        <p class="timeline-desc"><span th:text="#{dashboard.020}">သင့်၏ တောင်းခံမှုကို အောင်မြင်စွာ ပေးပို့ပြီးပါပြီ။</span></p>
                                     </div>
                                 </div>
                                 <div class="timeline-item" th:classappend="${stepper.currentStep >= 2 ? (stepper.currentStep == 2 ? 'active' : 'completed') : 'pending'}">
@@ -171,31 +176,31 @@
                                         <i class="fas fa-check-circle"></i>
                                     </div>
                                     <div class="timeline-content">
-                                        <div class="timeline-title">စစ်ဆေးနေပါသည်</div>
-                                        <p class="timeline-desc" th:text="${stepper.currentStep >= 2 ? 'သင့်၏ တောင်းဆိုချက်ကို ဆေးရုံAdmin က စစ်ဆေးနေပါသည်။' : 'စစ်ဆေးမှုကို စောင့်ဆိုင်းနေဆဲဖြစ်ပါသည်။'}">အက်ဒမင်မှ သင့်တောင်းခံမှုကို စစ်ဆေးနေပါသည်။</p>
+                                        <div class="timeline-title"><span th:text="#{dashboard.021}">စစ်ဆေးနေပါသည်</span></div>
+                                        <p class="timeline-desc" th:text="${stepper.currentStep >= 2 ? #messages.msg('dashboard.timeline.reviewed') : #messages.msg('dashboard.timeline.waiting')}">အက်ဒမင်မှ သင့်တောင်းခံမှုကို စစ်ဆေးနေပါသည်။</p>
                                     </div>
                                 </div>
-                                <div class="timeline-item" th:classappend="${stepper.currentStep >= 3 ? 'လုပ်ငန်းစဉ် ပြီးစီးသွားပါပြီ။' : 'စောင့်ဆိုင်းဆဲ'}">
+                                <div class="timeline-item" th:classappend="${stepper.currentStep >= 3 ? 'completed' : 'pending'}">
                                     <div class="timeline-dot">
                                         <i class="fas fa-syringe"></i>
                                     </div>
                                     <div class="timeline-content">
-                                        <div class="timeline-title">လုပ်ငန်းစဉ် ပြီးစီးသွားပါပြီ။</div>
-                                        <p class="timeline-desc" th:text="${stepper.currentStep >= 3 ? 'သင်၏ တောင်းဆိုချက် အဆင်ပြေစွာ ပြီးမြောက်သွားပါပြီ။' : 'လုပ်ငန်းစဉ် ပြီးစီးရန် စောင့်ဆိုင်းနေဆဲဖြစ်ပါသည်။'}">ပြီးစီးရန် စောင့်ဆိုင်းနေပါသည်။</p>
+                                        <div class="timeline-title"><span th:text="#{dashboard.022}">လုပ်ငန်းစဉ် ပြီးစီးသွားပါပြီ။</span></div>
+                                        <p class="timeline-desc" th:text="${stepper.currentStep >= 3 ? #messages.msg('dashboard.timeline.completed') : #messages.msg('dashboard.timeline.notCompleted')}">ပြီးစီးရန် စောင့်ဆိုင်းနေပါသည်။</p>
                                     </div>
                                 </div>
                             </div>
                             <div class="mt-3 text-center">
-                                <p class="text-muted small mb-0" th:text="${stepper.message}">သင့်၏ နောက်ဆုံး တောင်းခံမှုမှာ လက်ရှိတွင် စစ်ဆေးရန် စောင့်ဆိုင်းနေပါသည်။</p>
+                                <p class="text-muted small mb-0" th:text="${#messages.msg('dashboard.status.' + (stepper.currentStep == -1 ? 'closed' : (stepper.currentStep >= 3 ? 'completed' : (stepper.currentStep >= 2 ? 'approved' : 'pending'))))}">သင့်၏ နောက်ဆုံး တောင်းခံမှုမှာ လက်ရှိတွင် စစ်ဆေးရန် စောင့်ဆိုင်းနေပါသည်။</p>
                             </div>
                         </div>
                         <div th:unless="${stepper.showStepper}" class="text-center py-4">
                             <div class="mb-3">
                                 <i class="fas fa-info-circle fa-2x text-muted"></i>
                             </div>
-                            <p class="text-muted" th:text="${stepper.message}">တောင်းခံမှု သို့မဟုတ် လှူဒါန်းမှု မှတ်တမ်း မတွေ့ရှိပါ။</p>
+                            <p class="text-muted" th:text="#{dashboard.status.none}">တောင်းခံမှု သို့မဟုတ် လှူဒါန်းမှု မှတ်တမ်း မတွေ့ရှိပါ။</p>
                             <a href="/user/request-blood" class="btn btn-outline-primary btn-sm mt-2">
-                                <i class="fas fa-plus me-1"></i>ပထမဆုံး တောင်းခံမှု ပေးပို့ရန်
+                                <i class="fas fa-plus me-1"></i><span th:text="#{dashboard.023}">ပထမဆုံး တောင်းခံမှု ပေးပို့ရန်</span>
                             </a>
                         </div>
                     </div>
@@ -206,7 +211,7 @@
             <div class="row g-3 mb-4 fade-in-up delay-2">
                 <div class="col-12">
                     <h3 class="fw-semibold mb-3">
-                        <i class="fas fa-exclamation-triangle me-2" style="color: var(--rh-red);"></i>အရေးပေါ် လိုအပ်ချက်များ
+                        <i class="fas fa-exclamation-triangle me-2" style="color: var(--rh-red);"></i><span th:text="#{dashboard.024}">အရေးပေါ် လိုအပ်ချက်များ</span>
                     </h3>
                     <div th:if="${!urgentNeeds.empty}">
                         <div class="row g-3">
@@ -216,14 +221,14 @@
                                         <div class="urgent-visual">
                                             <i class="fas fa-droplet"></i>
                                         </div>
-                                        <span class="badge urgency-badge" th:classappend="${need.urgencyBadgeClass}" th:text="${need.urgencyDisplayName}">အလွန်အရေးကြီး</span>
+                                        <span class="badge urgency-badge" th:classappend="${need.urgencyBadgeClass}" th:text="${#messages.msg('urgency.' + need.urgency)}">အလွန်အရေးကြီး</span>
                                     </div>
                                     <div class="urgent-hospital">
                                         <div class="fw-semibold" th:text="${need.hospitalName}">ဆေးရုံအမည်</div>
                                         <small class="text-muted" th:text="${need.requestedAt}">ဇန်နဝါရီ ၁၊ ၂၀၂၄</small>
                                     </div>
                                     <div class="urgent-blood-type">
-                                        <div class="blood-type-label">လိုအပ်သော သွေးအမျိုးအစား</div>
+                                        <div class="blood-type-label"><span th:text="#{dashboard.025}">လိုအပ်သော သွေးအမျိုးအစား</span></div>
                                         <span class="badge blood-type-badge blood-type-prominent" th:text="${need.bloodTypeDisplayName}">O+</span>
                                     </div>
                                 </div>
@@ -234,7 +239,7 @@
                         <div class="mb-3">
                             <i class="fas fa-info-circle fa-2x text-muted"></i>
                         </div>
-                        <p class="text-muted">လက်ရှိတွင် သင့်ဧရိယာအတွင်း သင့်သွေးအမျိုးအစားနှင့် ကိုက်ညီသော အရေးပေါ် သွေးလိုအပ်ချက်များ မရှိသေးပါ။</p>
+                        <p class="text-muted"><span th:text="#{dashboard.026}">လက်ရှိတွင် သင့်ဧရိယာအတွင်း သင့်သွေးအမျိုးအစားနှင့် ကိုက်ညီသော အရေးပေါ် သွေးလိုအပ်ချက်များ မရှိသေးပါ။</span></p>
                     </div>
                 </div>
             </div>
@@ -243,7 +248,7 @@
             <div class="row g-3 mb-4 fade-in-up delay-3">
                 <div class="col-12">
                     <h3 class="fw-semibold mb-3">
-                        <i class="fas fa-bolt me-2" style="color: var(--rh-red);"></i>လျင်မြန်သော လုပ်ဆောင်ချက်များ
+                        <i class="fas fa-bolt me-2" style="color: var(--rh-red);"></i><span th:text="#{dashboard.027}">လျင်မြန်သော လုပ်ဆောင်ချက်များ</span>
                     </h3>
                     <div class="row g-3">
                         <div class="col-md-4">
@@ -251,7 +256,7 @@
                                 <div class="quick-action-icon red">
                                     <i class="fas fa-hand-holding-medical"></i>
                                 </div>
-                                <h6>သွေးတောင်းခံရန်</h6>
+                                <h6><span th:text="#{dashboard.004}">သွေးတောင်းခံရန်</span></h6>
                             </a>
                         </div>
                         <div class="col-md-4">
@@ -259,7 +264,7 @@
                                 <div class="quick-action-icon teal">
                                     <i class="fas fa-tint"></i>
                                 </div>
-                                <h6>သွေးလှူဒါန်းရန်</h6>
+                                <h6><span th:text="#{dashboard.005}">သွေးလှူဒါန်းရန်</span></h6>
                             </a>
                         </div>
                         <div class="col-md-4">
@@ -267,7 +272,7 @@
                                 <div class="quick-action-icon red">
                                     <i class="fas fa-history"></i>
                                 </div>
-                                <h6>မှတ်တမ်းကြည့်ရန်</h6>
+                                <h6><span th:text="#{dashboard.028}">မှတ်တမ်းကြည့်ရန်</span></h6>
                             </a>
                         </div>
                     </div>
@@ -278,15 +283,15 @@
             <div class="row g-4 mb-4 fade-in-up delay-3">
                 <div class="col-12">
                     <h3 class="fw-semibold mb-3">
-                        <i class="fas fa-history me-2" style="color: var(--rh-red);"></i>လတ်တလော လှုပ်ရှားမှုများ
+                        <i class="fas fa-history me-2" style="color: var(--rh-red);"></i><span th:text="#{dashboard.029}">လတ်တလော လှုပ်ရှားမှုများ</span>
                     </h3>
                     <div th:if="${recentActivity.empty}" class="empty-state">
                         <div class="empty-icon">
                             <i class="fas fa-inbox"></i>
                         </div>
-                        <p class="text-muted mb-0">လတ်တလော တောင်းခံမှု သို့မဟုတ် လှူဒါန်းမှု မှတ်တမ်း မတွေ့ရှိပါ။</p>
+                        <p class="text-muted mb-0"><span th:text="#{dashboard.030}">လတ်တလော တောင်းခံမှု သို့မဟုတ် လှူဒါန်းမှု မှတ်တမ်း မတွေ့ရှိပါ။</span></p>
                         <a href="/user/request-blood" class="btn btn-primary btn-sm">
-                            <i class="fas fa-plus me-1"></i>သွေးတောင်းခံမှု တင်သွင်းရန်
+                            <i class="fas fa-plus me-1"></i><span th:text="#{dashboard.031}">သွေးတောင်းခံမှု တင်သွင်းရန်</span>
                         </a>
                     </div>
                     <div th:unless="${recentActivity.empty}">
@@ -296,17 +301,17 @@
                                     <i th:classappend="${activity.type == 'request' ? 'fas fa-hand-holding-medical' : 'fas fa-tint'}"></i>
                                 </div>
                                 <div class="activity-content">
-                                    <div class="activity-title" th:text="${activity.type == 'request' ? 'Blood Request' : 'Blood Donation'}">သွေးတောင်းခံမှု</div>
+                                    <div class="activity-title" th:text="${#messages.msg('activity.' + activity.type)}">သွေးတောင်းခံမှု</div>
                                     <div class="activity-meta">
                                         <span th:text="${activity.hospitalName}">မြို့တော် ဆေးရုံကြီး</span>
-                                        <span th:if="${activity.type == 'request'}"> · <span th:text="${activity.urgencyDisplayName}">အလွန်အရေးကြီး</span></span>
-                                        <span th:if="${activity.type == 'donation'}"> · <span th:text="${activity.preferredDate}">ဇန် ၂၀၊ ၂၀၂၄</span></span>
+                                        <span th:if="${activity.type == 'request'}"> <span th:text="#{dashboard.032}">·</span> <span th:text="${#messages.msg('urgency.' + activity.urgency)}">အလွန်အရေးကြီး</span></span>
+                                        <span th:if="${activity.type == 'donation'}"> <span th:text="#{dashboard.032}">·</span> <span th:text="${activity.preferredDate}">ဇန် ၂၀၊ ၂၀၂၄</span></span>
                                     </div>
                                 </div>
                                 <div class="activity-status">
                                     <span class="badge status-badge"
                                           th:classappend="${activity.statusBadgeClass}"
-                                          th:text="${activity.statusDisplayName}">စစ်ဆေးရန် စောင့်ဆိုင်းနေပါသည်</span>
+                                          th:text="${#messages.msg('status.' + activity.type + '.' + activity.status)}">စစ်ဆေးရန် စောင့်ဆိုင်းနေပါသည်</span>
                                 </div>
                             </li>
                         </ul>
@@ -322,9 +327,9 @@
             <div class="row align-items-center g-3">
                 <div class="col-md-4">
                     <div class="footer-brand">
-                        <i class="fas fa-heart-pulse"></i>RedHope
+                        <i class="fas fa-heart-pulse"></i><span th:text="#{dashboard.002}">RedHope</span>
                     </div>
-                    <p class="footer-tagline">အသက်ပေါင်းများစွာကို ကယ်တင်နိုင်ရန် သွေးလှူရှင်များနှင့် ဆေးရုံများကို တိုက်ရိုက် ချိတ်ဆက်ပေးနေပါသည်။</p>
+                    <p class="footer-tagline"><span th:text="#{dashboard.033}">အသက်ပေါင်းများစွာကို ကယ်တင်နိုင်ရန် သွေးလှူရှင်များနှင့် ဆေးရုံများကို တိုက်ရိုက် ချိတ်ဆက်ပေးနေပါသည်။</span></p>
                     <div class="footer-social">
                         <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
                         <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
@@ -334,19 +339,19 @@
                 </div>
                 <div class="col-md-8">
                     <ul class="footer-links">
-                        <li><a href="/signup">သွေးလှူဒါန်းရန်</a></li>
-                        <li><a href="/signup">သွေးတောင်းခံရန်</a></li>
-                        <li><a href="#how-it-works">လုပ်ဆောင်ပုံ အဆင့်ဆင့်</a></li>
-                        <li><a href="#knowledge">သွေးဆိုင်ရာ ဗဟုသုတများ</a></li>
-                        <li><a href="#about">ကျွန်ုပ်တို့အကြောင်း</a></li>
-                        <li><a href="#">ဆက်သွယ်ရန်</a></li>
-                        <li><a href="#">ကိုယ်ရေးအချက်အလက် မူဝါဒ</a></li>
-                        <li><a href="#">ဝန်ဆောင်မှု စည်းမျဉ်းများ</a></li>
+                        <li><a href="/signup"><span th:text="#{dashboard.005}">သွေးလှူဒါန်းရန်</span></a></li>
+                        <li><a href="/signup"><span th:text="#{dashboard.004}">သွေးတောင်းခံရန်</span></a></li>
+                        <li><a href="#how-it-works"><span th:text="#{dashboard.034}">လုပ်ဆောင်ပုံ အဆင့်ဆင့်</span></a></li>
+                        <li><a href="#knowledge"><span th:text="#{dashboard.035}">သွေးဆိုင်ရာ ဗဟုသုတများ</span></a></li>
+                        <li><a href="#about"><span th:text="#{dashboard.036}">ကျွန်ုပ်တို့အကြောင်း</span></a></li>
+                        <li><a href="#"><span th:text="#{dashboard.037}">ဆက်သွယ်ရန်</span></a></li>
+                        <li><a href="#"><span th:text="#{dashboard.038}">ကိုယ်ရေးအချက်အလက် မူဝါဒ</span></a></li>
+                        <li><a href="#"><span th:text="#{dashboard.039}">ဝန်ဆောင်မှု စည်းမျဉ်းများ</span></a></li>
                     </ul>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p class="mb-0">&copy; 2026 RedHope.မူပိုင်ခွင့်များအားလုံး လက်ဝယ်ထားရှိပြီးဖြစ်သည်။ အသက်ပေါင်းများစွာကို ကယ်တင်နိုင်ရန် ဂရုစိုက်ဖန်တီးထားပါသည်။</p>
+                <p class="mb-0"><span th:text="#{dashboard.040}">&copy; 2026 RedHope.မူပိုင်ခွင့်များအားလုံး လက်ဝယ်ထားရှိပြီးဖြစ်သည်။ အသက်ပေါင်းများစွာကို ကယ်တင်နိုင်ရန် ဂရုစိုက်ဖန်တီးထားပါသည်။</span></p>
             </div>
         </div>
     </footer>
