@@ -8,7 +8,7 @@ body.landing-page * { box-sizing:border-box; }
 body.landing-page h1,body.landing-page h2,body.landing-page h3 { color:var(--landing-ink); line-height:1.2; letter-spacing:-.025em; overflow-wrap:anywhere; }
 html[lang="my"] .landing-page { font-family:'Noto Sans Myanmar','Pyidaungsu','Myanmar Text',sans-serif; line-height:1.85; }
 html[lang="my"] .landing-page h1,html[lang="my"] .landing-page h2,html[lang="my"] .landing-page h3 { line-height:1.55; letter-spacing:0; }
-html[lang="my"] .landing-hero h1 { font-size:clamp(2.3rem,4vw,4.2rem); }
+html[lang="my"] .landing-hero h1 { font-size:clamp(2.3rem,3.5vw,3.8rem); }
 html[lang="my"] .landing-hero h1 strong { font-weight:700; }
 html[lang="my"] .landing-page .eyebrow,html[lang="my"] .landing-page .section-kicker,html[lang="my"] .landing-page .visual-card>p { letter-spacing:0; }
 html[lang="my"] .landing-page .button,html[lang="my"] .landing-page .nav-signin,html[lang="my"] .landing-page .nav-signup { line-height:1.7; }
@@ -114,7 +114,7 @@ section[id] { scroll-margin-top:100px; }
 .final-cta { padding:70px 0; background:radial-gradient(circle at 90% 10%,rgba(255,216,90,.18),transparent 25%),linear-gradient(125deg,#a7192c,#761422); color:#fff; }
 .final-cta-inner { display:flex; align-items:center; justify-content:space-between; gap:25px; }
 .final-cta .section-kicker { color:#fecdd3; }
-.final-cta h2 { color:#fff; }
+.landing-page .final-cta h2 { color:#fff; }
 .final-cta p { max-width:600px; margin:0; color:#ffe4e6; }
 .button-light { flex-shrink:0; color:#5f2512; background:var(--landing-yellow); box-shadow:0 5px 0 #d2972f,0 14px 25px rgba(36,8,12,.22); }
 .button-light:hover { color:#4a1d0e; background:#ffe684; }
