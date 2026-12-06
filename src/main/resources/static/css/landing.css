@@ -6,6 +6,12 @@ body.landing-page { margin:0; background:#fff; color:var(--landing-ink); font-fa
 body.landing-page * { box-sizing:border-box; }
 .landing-page .container { width:min(100% - 40px,1200px); margin-inline:auto; }
 body.landing-page h1,body.landing-page h2,body.landing-page h3 { color:var(--landing-ink); line-height:1.2; letter-spacing:-.025em; overflow-wrap:anywhere; }
+html[lang="my"] .landing-page { font-family:'Noto Sans Myanmar','Pyidaungsu','Myanmar Text',sans-serif; line-height:1.85; }
+html[lang="my"] .landing-page h1,html[lang="my"] .landing-page h2,html[lang="my"] .landing-page h3 { line-height:1.55; letter-spacing:0; }
+html[lang="my"] .landing-hero h1 { font-size:clamp(2.3rem,4vw,4.2rem); }
+html[lang="my"] .landing-hero h1 strong { font-weight:700; }
+html[lang="my"] .landing-page .eyebrow,html[lang="my"] .landing-page .section-kicker,html[lang="my"] .landing-page .visual-card>p { letter-spacing:0; }
+html[lang="my"] .landing-page .button,html[lang="my"] .landing-page .nav-signin,html[lang="my"] .landing-page .nav-signup { line-height:1.7; }
 body.landing-page a { text-decoration:none; }
 body.landing-page :focus-visible { outline:3px solid #f59e0b; outline-offset:3px; }
 section[id] { scroll-margin-top:100px; }
@@ -159,6 +165,7 @@ section[id] { scroll-margin-top:100px; }
     .landing-page .container { width:min(100% - 32px,1200px); }
     .landing-hero { padding-top:110px; }
     .landing-hero h1 { font-size:clamp(2.05rem,8vw,3.2rem); word-break:break-word; }
+    html[lang="my"] .landing-hero h1 { font-size:clamp(1.9rem,7.4vw,2.7rem); line-height:1.7; }
     .hero-actions { display:grid; grid-template-columns:1fr; }
     .hero-actions .button { width:100%; }
     .hero-visual { min-height:400px; padding:18px; border-radius:22px; }
