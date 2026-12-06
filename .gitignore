@@ -1,6 +1,9 @@
 HELP.md
 # Keep local planning and agent documentation out of new commits.
 *.md
+.env
+.env.*
+!.env.example
 target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/

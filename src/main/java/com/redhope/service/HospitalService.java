@@ -50,6 +50,11 @@ public class HospitalService {
     public Hospital createHospital(String name, String city, String address, String contactEmail, String contactPhone,
                                     String adminUsername, String adminEmail, String tempPassword,
                                     User actor) {
+        if (adminEmail != null && !adminEmail.isBlank()
+                && (tempPassword == null || tempPassword.length() < 12)) {
+            throw new IllegalArgumentException("A temporary admin password of at least 12 characters is required.");
+        }
+
         if (hospitalRepository.findByNameAndCity(name, city).isPresent()) {
             throw new IllegalArgumentException("A hospital with this name already exists in " + city);
         }
@@ -71,7 +76,7 @@ public class HospitalService {
             User admin = new User();
             admin.setFullName(adminUsername != null && !adminUsername.trim().isEmpty() ? adminUsername : "Hospital Admin");
             admin.setEmail(adminEmail);
-            admin.setPassword(passwordEncoder.encode(tempPassword != null && !tempPassword.isEmpty() ? tempPassword : "admin123"));
+            admin.setPassword(passwordEncoder.encode(tempPassword));
             admin.setPhone(contactPhone);
             admin.setBloodType(BloodType.O_POSITIVE);
             admin.setCity(city);

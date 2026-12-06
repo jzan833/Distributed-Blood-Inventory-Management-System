@@ -12,9 +12,9 @@ spring:
     name: RedHope
 
   datasource:
-    url: jdbc:mariadb://mysql-redhope-redhope.c.aivencloud.com:14302/defaultdb?sslMode=REQUIRED
-    username: avnadmin
-    password:  ${DB_PASSWORD}
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
     #
     driver-class-name: org.mariadb.jdbc.Driver
     hikari:
@@ -54,8 +54,8 @@ spring:
   mail:
     host: live.smtp.mailtrap.io
     port: 2525
-    username: api
-    password: ${MAIL_PASSWORD} #Mailtrap Sending Domains 
+    username: ${SPRING_MAIL_USERNAME}
+    password: ${SPRING_MAIL_PASSWORD}
     #
     properties:
       mail:
