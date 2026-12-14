@@ -1,374 +1,245 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - RedHope</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="/css/main.css" rel="stylesheet">
-    <link href="/css/user.css" rel="stylesheet">
-</head>
-<body class="user-page">
-
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg fixed-top user-nav" id="userNav">
-        <div class="container">
-            <a class="navbar-brand" href="/">
-                <i class="fas fa-heart-pulse"></i>RedHope
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title data-i18n="u.dashboard" th:text="#{u.dashboard}"></title>
+    <th:block th:replace="~{fragments/ui :: head}"></th:block>
+  </head>
+  <body class="rh-user">
+    <header th:replace="~{fragments/ui :: header}"></header>
+    <main id="main-content">
+<a href="/user/support" data-i18n="support.title" th:text="#{support.title}"></a>
+      <section class="u-hero u-reveal">
+        <div class="u-hero-copy">
+          <p class="u-eyebrow">REDHOPE / <span data-i18n="u.dashboard" th:text="#{u.dashboard}"></span>
+          </p>
+          <h1>
+            <span data-i18n="u.welcome" th:text="#{u.welcome}"></span> <span th:text="${userName}"></span>
+          </h1>
+          <a class="u-blood-type" href="/user/alert-profile">
+            <strong th:data-i18n="${uiUser.bloodType == null ? 'u.unset' : null}" th:text="${uiUser.bloodType == null ? #messages.msg('u.unset') : uiUser.bloodType.displayName}"></strong>
+            <small>
+              <span data-i18n="u.self.reported" th:text="#{u.self.reported}"></span>
+            </small>
+          </a>
+        </div>
+        <div class="u-scene" data-care-scene>
+          <img src="/images/brand/care-connection.svg" width="640" height="540" alt="">
+          <canvas aria-hidden="true"></canvas>
+          <button type="button" data-motion-toggle aria-pressed="false" hidden>
+            <span data-i18n="u.motion.pause" th:text="#{u.motion.pause}"></span>
+          </button>
+        </div>
+      </section>
+      <div class="u-actions">
+        <a href="/user/request-blood" class="u-action u-action-primary">
+          <svg th:replace="~{fragments/user :: icon('request')}"></svg>
+          <div>
+            <strong>
+              <span data-i18n="u.request.action" th:text="#{u.request.action}"></span>
+            </strong>
+            <small>
+              <span data-i18n="u.request.hint" th:text="#{u.request.hint}"></span>
+            </small>
+          </div>
+        </a>
+        <a href="/user/donate-blood" class="u-action">
+          <svg th:replace="~{fragments/user :: icon('heart')}"></svg>
+          <div>
+            <strong>
+              <span data-i18n="u.donate.action" th:text="#{u.donate.action}"></span>
+            </strong>
+            <small>
+              <span data-i18n="u.donate.hint" th:text="#{u.donate.hint}"></span>
+            </small>
+          </div>
+        </a>
+        <a href="/hospitals" class="u-action">
+          <svg th:replace="~{fragments/user :: icon('hospital')}"></svg>
+          <div>
+            <strong>
+              <span data-i18n="nav.hospitals" th:text="#{nav.hospitals}"></span>
+            </strong>
+            <small>
+              <span data-i18n="u.hospital.hint" th:text="#{u.hospital.hint}"></span>
+            </small>
+          </div>
+        </a>
+      </div>
+      <div class="u-grid">
+        <section class="u-panel">
+          <div class="u-section-top">
+            <h2>
+              <span data-i18n="u.active.requests" th:text="#{u.active.requests}"></span>
+            </h2>
+            <a href="/user/history">
+              <span data-i18n="u.history" th:text="#{u.history}"></span> ↗</a>
+          </div>
+          <p class="u-empty" th:if="${overview == null or #lists.isEmpty(overview.requests)}">
+            <span data-i18n="u.no.active" th:text="#{u.no.active}"></span>
+          </p>
+          <th:block th:if="${overview != null}">
+            <article class="u-work-card" th:each="item:${overview.requests}">
+              <h3 th:data-hospital-en="${item.hospital.name}" th:data-hospital-my="${(hospitalLabels?.get('name:' + item.hospital.name) ?: item.hospital.name)}" th:text="${#locale.language == 'my' ? (hospitalLabels?.get('name:' + item.hospital.name) ?: item.hospital.name) : item.hospital.name}"></h3>
+              <p>
+                <span th:text="|${item.bloodType.displayName} · ${item.quantity}|"></span>
+                <span data-i18n="home.units" th:text="#{home.units}"></span>
+              </p>
+              <span th:replace="~{fragments/user :: requestStatus(${item})}"></span>
+              <a th:href="@{/user/requests/{id}(id=${item.id})}">
+                <span data-i18n="u.details" th:text="#{u.details}"></span>
+                <svg th:replace="~{fragments/user :: icon('arrow')}"></svg>
+              </a>
+            </article>
+          </th:block>
+        </section>
+        <section class="u-panel">
+          <div class="u-section-top">
+            <h2>
+              <span data-i18n="u.active.donations" th:text="#{u.active.donations}"></span>
+            </h2>
+            <a href="/user/history">
+              <span data-i18n="u.history" th:text="#{u.history}"></span> ↗</a>
+          </div>
+          <p class="u-empty" th:if="${overview == null or #lists.isEmpty(overview.donations)}">
+            <span data-i18n="u.no.active" th:text="#{u.no.active}"></span>
+          </p>
+          <th:block th:if="${overview != null}">
+            <article class="u-work-card" th:each="item:${overview.donations}">
+              <h3 th:data-hospital-en="${item.hospital.name}" th:data-hospital-my="${(hospitalLabels?.get('name:' + item.hospital.name) ?: item.hospital.name)}" th:text="${#locale.language == 'my' ? (hospitalLabels?.get('name:' + item.hospital.name) ?: item.hospital.name) : item.hospital.name}"></h3>
+              <p th:if="${item.status.name() == 'ALTERNATIVE_PROPOSED' and item.proposedDate != null}">
+                <span data-i18n="u.history.proposed" th:text="#{u.history.proposed}"></span>
+                <time th:text="${item.proposedDate}"></time>
+                <time th:if="${item.proposedTime != null}" th:text="${#temporals.format(item.proposedTime, 'HH:mm')}"></time>
+              </p>
+              <p th:unless="${item.status.name() == 'ALTERNATIVE_PROPOSED' and item.proposedDate != null}">
+                <time th:text="${item.preferredDate}"></time>
+                <time th:if="${item.preferredTime != null}" th:text="${#temporals.format(item.preferredTime, 'HH:mm')}"></time>
+              </p>
+              <span th:replace="~{fragments/user :: donationStatus(${item})}"></span>
+              <a th:href="@{/user/donations/{id}(id=${item.id})}">
+                <span data-i18n="u.details" th:text="#{u.details}"></span>
+                <svg th:replace="~{fragments/user :: icon('arrow')}"></svg>
+              </a>
+            </article>
+          </th:block>
+        </section>
+      </div>
+      <div class="u-grid">
+        <section class="u-panel">
+          <h2>
+            <span data-i18n="u.next.appointment" th:text="#{u.next.appointment}"></span>
+          </h2>
+          <p class="u-empty" th:if="${overview == null or overview.upcoming == null}">
+            <span data-i18n="u.no.appointment" th:text="#{u.no.appointment}"></span>
+          </p>
+          <th:block th:if="${overview != null and overview.upcoming != null}">
+            <p class="u-date" th:text="|${overview.upcoming.preferredDate} · ${overview.upcoming.preferredTime}|"></p>
+            <p th:data-hospital-en="${overview.upcoming.hospital.name}" th:data-hospital-my="${(hospitalLabels?.get('name:' + overview.upcoming.hospital.name) ?: overview.upcoming.hospital.name)}" th:text="${#locale.language == 'my' ? (hospitalLabels?.get('name:' + overview.upcoming.hospital.name) ?: overview.upcoming.hospital.name) : overview.upcoming.hospital.name}"></p>
+            <a th:href="@{/user/donations/{id}(id=${overview.upcoming.id})}">
+              <span data-i18n="u.details" th:text="#{u.details}"></span>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#userNavbar"
-                    aria-controls="userNavbar" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="userNavbar">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link active" href="/user/dashboard"><i class="fas fa-tachometer-alt me-1"></i> Dashboard</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/user/request-blood"><i class="fas fa-hand-holding-medical me-1"></i> သွေးတောင်းခံရန်</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/user/donate-blood"><i class="fas fa-tint me-1"></i> သွေးလှူဒါန်းရန်</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/user/history"><i class="fas fa-history me-1"></i> မှတ်တမ်း</a>
-                    </li>
-                </ul>
-                <div class="d-flex align-items-center user-area">
-                    <div class="user-avatar" th:text="${userName.substring(0, 2).toUpperCase()}">JD</div>
-                    <span class="user-name d-none d-sm-inline" th:text="${userName}">John Doe</span>
-                    <form th:action="@{/logout}" method="post" class="d-inline">
-                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                        <button type="submit" class="btn-logout">
-                            <i class="fas fa-sign-out-alt"></i> <span class="d-none d-sm-inline">ထွက်မည်</span>
-                        </button>
-                    </form>
-                </div>
-            </div>
+          </th:block>
+        </section>
+        <section class="u-panel">
+          <h2>
+            <span data-i18n="u.interval" th:text="#{u.interval}"></span>
+          </h2>
+          <p th:if="${eligibility.eligible}" data-i18n="u.can.schedule" th:text="#{u.can.schedule}"></p>
+          <div th:unless="${eligibility.eligible}">
+            <span data-i18n="u.next.date" th:text="#{u.next.date}"></span>
+            <div th:replace="~{fragments/user :: interval}"></div>
+          </div>
+          <p class="u-muted">
+            <span data-i18n="u.clinical" th:text="#{u.clinical}"></span>
+          </p>
+          <a th:if="${eligibility.eligible}" href="/user/donate-blood">
+            <span data-i18n="u.schedule" th:text="#{u.schedule}"></span> ↗</a>
+        </section>
+      </div>
+      <div class="u-grid">
+        <section class="u-panel">
+          <div class="u-section-top">
+            <h2>
+              <span data-i18n="u.urgent" th:text="#{u.urgent}"></span>
+            </h2>
+            <a href="/urgent-needs">
+              <span data-i18n="u.all" th:text="#{u.all}"></span> ↗</a>
+          </div>
+          <p class="u-empty" th:if="${#lists.isEmpty(urgentNeeds)}">
+            <span data-i18n="u.urgent.empty" th:text="#{u.urgent.empty}"></span>
+          </p>
+          <article class="u-work-card" th:each="need,iter:${urgentNeeds}" th:if="${iter.index < 3}">
+            <h3 th:data-hospital-en="${need.hospitalName}" th:data-hospital-my="${(hospitalLabels?.get('name:' + need.hospitalName) ?: need.hospitalName)}" th:text="${#locale.language == 'my' ? (hospitalLabels?.get('name:' + need.hospitalName) ?: need.hospitalName) : need.hospitalName}"></h3>
+            <p class="u-status" th:text="${need.bloodTypeDisplayName}"></p>
+            <a th:href="@{/urgent-needs/{id}(id=${need.id})}">
+              <span data-i18n="u.details" th:text="#{u.details}"></span>
+              <svg th:replace="~{fragments/user :: icon('arrow')}"></svg>
+            </a>
+          </article>
+        </section>
+        <section class="u-panel">
+          <h2>
+            <span data-i18n="u.completed" th:text="#{u.completed}"></span>
+          </h2>
+          <strong class="u-stat" th:text="${overview == null ? 0 : overview.completedDonations}"></strong>
+          <a href="/user/history">
+            <span data-i18n="u.history" th:text="#{u.history}"></span> ↗</a>
+          <details class="u-video">
+            <summary>
+              <svg th:replace="~{fragments/user :: icon('play')}"></svg>
+              <span data-i18n="home.how" th:text="#{home.how}"></span>
+            </summary>
+            <video controls playsinline preload="none" poster="/videos/use-portrait.webp">
+              <source src="/videos/use-portrait.mp4" type="video/mp4">
+              <track kind="captions" srclang="my" label="မြန်မာ" src="/captions/use-my.vtt" th:default="${#locale.language == 'my'}">
+              <track kind="captions" srclang="en" label="English" src="/captions/use-en.vtt" th:default="${#locale.language == 'en'}">
+            </video>
+            <p>
+              <span data-i18n="u.use.summary" th:text="#{u.use.summary}"></span>
+            </p>
+            <details class="u-transcript">
+              <summary data-i18n="public.transcript" th:text="#{public.transcript}"></summary>
+              <ol>
+                <li th:each="step : ${ {1,2,3,4} }" th:data-i18n="|public.step.use.${step}|" th:text="#{${'public.step.use.'+step}}"></li>
+              </ol>
+            </details>
+          </details>
+        </section>
+      </div>
+      <section class="u-panel" id="saved-hospitals">
+        <div class="u-section-top">
+          <h2 data-i18n="u.saved" th:text="#{u.saved}"></h2>
+          <a href="/hospitals" data-i18n="nav.hospitals" th:text="#{nav.hospitals}"></a>
         </div>
-    </nav>
-
-    <!-- Background Layer -->
-    <div class="page-bg-layer">
-        <div class="bg-orb red bg-orb-1"></div>
-        <div class="bg-orb teal bg-orb-2"></div>
-        <div class="bg-orb red bg-orb-3"></div>
-    </div>
-
-    <div class="user-main">
-        <div class="container py-4">
-
-            <!-- Welcome Section -->
-            <div class="row mb-4 fade-in-up">
-                <div class="col-12">
-                    <div class="dashboard-hero red-hero">
-                        <div class="row align-items-center">
-                            <div class="col-md-8">
-                                <span class="section-label">Dashboard</span>
-                                <h1 th:text="'ပြန်လည်ကြိုဆိုပါတယ်, ' + ${userName}">ပြန်လည်ကြိုဆိုပါတယ်၊ John Doe</h1>
-                                <p class="mb-0">သင့်၏ သွေးလှူဒါန်းမှုနှင့် သွေးတောင်းခံမှုဆိုင်ရာ Dashboard — သွေးလှူဒါန်းနိုင်ခွင့် အခြေအနေကို စစ်ဆေးစောင့်ကြည့်ပါ၊ သွေးတောင်းခံမှုများကို စီမံခန့်ခွဲပါ၊ အသက်ပေါင်းများစွာကို ကယ်တင်ပါ။</p>
-                            </div>
-                            <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                                <span class="badge blood-type-badge"
-                                      th:classappend="${bloodTypeClass}"
-                                      th:text="${bloodType}">A+</span>
-                            </div>
-                        </div>
-                        <div class="dashboard-3d-drop d-none d-lg-block"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Donation Eligibility + Request Status -->
-            <div class="row g-3 mb-4 fade-in-up delay-1">
-                <div class="col-lg-6">
-                    <div class="eligibility-panel" id="eligibility-card"
-                         th:data-eligible="${eligibility.eligible ? 'true' : 'false'}"
-                         th:data-next-eligible-date="${eligibility.nextEligibleDate != null ? #temporals.format(eligibility.nextEligibleDate, 'yyyy-MM-dd') : ''}">
-                        <div class="text-center">
-                            <h5 class="fw-semibold mb-3" style="color: var(--rh-slate-900);">
-                                <i class="fas fa-clipboard-check me-2" style="color: var(--rh-red);"></i>သွေးလှူဒါန်းနိုင်မှု အခြေအနေ
-                            </h5>
-                            <div th:if="${eligibility.eligible}" class="py-2">
-                                <div class="eligibility-ring-container">
-                                    <svg class="eligibility-ring" viewBox="0 0 160 160">
-                                        <circle class="eligibility-ring-bg" cx="80" cy="80" r="70"/>
-                                        <circle class="eligibility-ring-progress" cx="80" cy="80" r="70"
-                                                stroke-dasharray="439.82"
-                                                stroke-dashoffset="0"/>
-                                    </svg>
-                                    <div class="eligibility-ring-center">
-                                        <div class="eligibility-ring-icon eligible">
-                                            <i class="fas fa-check"></i>
-                                        </div>
-                                        <div class="eligibility-status" style="color: var(--rh-red);">လှူဒါန်းနိုင်ပါသည်</div>
-                                        <div class="eligibility-subtitle">သွေးလှူဒါန်းရန် အသင့်ဖြစ်ပါပြီ</div>
-                                    </div>
-                                </div>
-                                <a href="/user/donate-blood" class="btn btn-primary btn-lg" style="border-radius: var(--rh-radius);">
-                                    <i class="fas fa-tint me-2"></i>ယခုပဲ သွေးလှူဒါန်းမည်
-                                </a>
-                                <div th:if="${eligibility.lastDonationDate != null}" class="mt-3">
-                                    <small class="text-muted">
-                                        နောက်ဆုံး သွေးလှူဒါန်းခဲ့သည့်ရက် -<span th:text="${#temporals.format(eligibility.lastDonationDate, 'MMM d, yyyy')}"></span>
-                                    </small>
-                                </div>
-                            </div>
-                            <div th:unless="${eligibility.eligible}" class="py-2">
-                                <div class="eligibility-ring-container">
-                                    <svg class="eligibility-ring" viewBox="0 0 160 160">
-                                        <circle class="eligibility-ring-bg" cx="80" cy="80" r="70"/>
-                                        <circle class="eligibility-ring-progress locked" cx="80" cy="80" r="70"
-                                                stroke-dasharray="439.82"
-                                                stroke-dashoffset="439.82"/>
-                                    </svg>
-                                    <div class="eligibility-ring-center">
-                                        <div class="eligibility-ring-icon locked">
-                                            <i class="fas fa-lock"></i>
-                                        </div>
-                                        <div class="eligibility-status locked-status">မရသေးပါ</div>
-                                        <div class="eligibility-subtitle">သွေးလှူဒါန်းရန် မပြည့်မီသေးပါ</div>
-                                    </div>
-                                </div>
-                                <div id="countdown-timer" class="my-3"></div>
-                                <div th:if="${eligibility.lastDonationDate != null}" class="mt-3">
-                                    <small class="text-muted">
-                                        နောက်ဆုံး သွေးလှူဒါန်းခဲ့သည့်ရက် -<span th:text="${#temporals.format(eligibility.lastDonationDate, 'MMM d, yyyy')}"></span>
-                                    </small>
-                                    <br>
-                                    <small class="text-muted">
-                                        နောက်တစ်ကြိမ် သွေးလှူဒါန်းနိုင်မည့်ရက် -<span class="next-date" th:text="${#temporals.format(eligibility.nextEligibleDate, 'MMM d, yyyy')}"></span>
-                                    </small>
-                                </div>
-                                <button class="btn btn-outline-secondary mt-3" disabled style="border-radius: var(--rh-radius);">
-                                    <i class="fas fa-tint-slash me-2"></i>သွေးလှူဒါန်းခွင့် ပိတ်ထားသည်
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-6 fade-in-up delay-2">
-                    <div class="status-timeline">
-                        <h5 class="fw-semibold mb-3" style="color: var(--rh-slate-900);">
-                            <i class="fas fa-list-alt me-2" style="color: var(--rh-red);"></i>တောင်းခံမှု အခြေအနေ
-                        </h5>
-                        <div th:if="${stepper.showStepper}">
-                            <div class="timeline">
-                                <div class="timeline-item completed">
-                                    <div class="timeline-dot">
-                                        <i class="fas fa-file-alt"></i>
-                                    </div>
-                                    <div class="timeline-content">
-                                        <div class="timeline-title">ပေးပို့ပြီးပြီ</div>
-                                        <p class="timeline-desc">သင့်၏ တောင်းခံမှုကို အောင်မြင်စွာ ပေးပို့ပြီးပါပြီ။</p>
-                                    </div>
-                                </div>
-                                <div class="timeline-item" th:classappend="${stepper.currentStep >= 2 ? (stepper.currentStep == 2 ? 'active' : 'completed') : 'pending'}">
-                                    <div class="timeline-dot">
-                                        <i class="fas fa-check-circle"></i>
-                                    </div>
-                                    <div class="timeline-content">
-                                        <div class="timeline-title">စစ်ဆေးနေပါသည်</div>
-                                        <p class="timeline-desc" th:text="${stepper.currentStep >= 2 ? 'သင့်၏ တောင်းဆိုချက်ကို ဆေးရုံAdmin က စစ်ဆေးနေပါသည်။' : 'စစ်ဆေးမှုကို စောင့်ဆိုင်းနေဆဲဖြစ်ပါသည်။'}">အက်ဒမင်မှ သင့်တောင်းခံမှုကို စစ်ဆေးနေပါသည်။</p>
-                                    </div>
-                                </div>
-                                <div class="timeline-item" th:classappend="${stepper.currentStep >= 3 ? 'လုပ်ငန်းစဉ် ပြီးစီးသွားပါပြီ။' : 'စောင့်ဆိုင်းဆဲ'}">
-                                    <div class="timeline-dot">
-                                        <i class="fas fa-syringe"></i>
-                                    </div>
-                                    <div class="timeline-content">
-                                        <div class="timeline-title">လုပ်ငန်းစဉ် ပြီးစီးသွားပါပြီ။</div>
-                                        <p class="timeline-desc" th:text="${stepper.currentStep >= 3 ? 'သင်၏ တောင်းဆိုချက် အဆင်ပြေစွာ ပြီးမြောက်သွားပါပြီ။' : 'လုပ်ငန်းစဉ် ပြီးစီးရန် စောင့်ဆိုင်းနေဆဲဖြစ်ပါသည်။'}">ပြီးစီးရန် စောင့်ဆိုင်းနေပါသည်။</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="mt-3 text-center">
-                                <p class="text-muted small mb-0" th:text="${stepper.message}">သင့်၏ နောက်ဆုံး တောင်းခံမှုမှာ လက်ရှိတွင် စစ်ဆေးရန် စောင့်ဆိုင်းနေပါသည်။</p>
-                            </div>
-                        </div>
-                        <div th:unless="${stepper.showStepper}" class="text-center py-4">
-                            <div class="mb-3">
-                                <i class="fas fa-info-circle fa-2x text-muted"></i>
-                            </div>
-                            <p class="text-muted" th:text="${stepper.message}">တောင်းခံမှု သို့မဟုတ် လှူဒါန်းမှု မှတ်တမ်း မတွေ့ရှိပါ။</p>
-                            <a href="/user/request-blood" class="btn btn-outline-primary btn-sm mt-2">
-                                <i class="fas fa-plus me-1"></i>ပထမဆုံး တောင်းခံမှု ပေးပို့ရန်
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Urgent Need Blood Card Section -->
-            <div class="row g-3 mb-4 fade-in-up delay-2">
-                <div class="col-12">
-                    <h3 class="fw-semibold mb-3">
-                        <i class="fas fa-exclamation-triangle me-2" style="color: var(--rh-red);"></i>အရေးပေါ် လိုအပ်ချက်များ
-                    </h3>
-                    <div th:if="${!urgentNeeds.empty}">
-                        <div class="row g-3">
-                            <div th:each="need : ${urgentNeeds}" class="col-md-4">
-                                <div class="urgent-need-card-modern" th:classappend="${need.urgency == 'CRITICAL'} ? 'critical' : (need.urgency == 'HIGH' ? 'high' : '')">
-                                    <div class="d-flex justify-content-between align-items-start">
-                                        <div class="urgent-visual">
-                                            <i class="fas fa-droplet"></i>
-                                        </div>
-                                        <span class="badge urgency-badge" th:classappend="${need.urgencyBadgeClass}" th:text="${need.urgencyDisplayName}">အလွန်အရေးကြီး</span>
-                                    </div>
-                                    <div class="urgent-hospital">
-                                        <div class="fw-semibold" th:text="${need.hospitalName}">ဆေးရုံအမည်</div>
-                                        <small class="text-muted" th:text="${need.requestedAt}">ဇန်နဝါရီ ၁၊ ၂၀၂၄</small>
-                                    </div>
-                                    <div class="urgent-blood-type">
-                                        <div class="blood-type-label">လိုအပ်သော သွေးအမျိုးအစား</div>
-                                        <span class="badge blood-type-badge blood-type-prominent" th:text="${need.bloodTypeDisplayName}">O+</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div th:unless="${!urgentNeeds.empty}" class="text-center py-4">
-                        <div class="mb-3">
-                            <i class="fas fa-info-circle fa-2x text-muted"></i>
-                        </div>
-                        <p class="text-muted">လက်ရှိတွင် သင့်ဧရိယာအတွင်း သင့်သွေးအမျိုးအစားနှင့် ကိုက်ညီသော အရေးပေါ် သွေးလိုအပ်ချက်များ မရှိသေးပါ။</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Quick Actions -->
-            <div class="row g-3 mb-4 fade-in-up delay-3">
-                <div class="col-12">
-                    <h3 class="fw-semibold mb-3">
-                        <i class="fas fa-bolt me-2" style="color: var(--rh-red);"></i>လျင်မြန်သော လုပ်ဆောင်ချက်များ
-                    </h3>
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <a href="/user/request-blood" class="quick-action-card">
-                                <div class="quick-action-icon red">
-                                    <i class="fas fa-hand-holding-medical"></i>
-                                </div>
-                                <h6>သွေးတောင်းခံရန်</h6>
-                            </a>
-                        </div>
-                        <div class="col-md-4">
-                            <a href="/user/donate-blood" class="quick-action-card">
-                                <div class="quick-action-icon teal">
-                                    <i class="fas fa-tint"></i>
-                                </div>
-                                <h6>သွေးလှူဒါန်းရန်</h6>
-                            </a>
-                        </div>
-                        <div class="col-md-4">
-                            <a href="/user/history" class="quick-action-card">
-                                <div class="quick-action-icon red">
-                                    <i class="fas fa-history"></i>
-                                </div>
-                                <h6>မှတ်တမ်းကြည့်ရန်</h6>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Recent Activities -->
-            <div class="row g-4 mb-4 fade-in-up delay-3">
-                <div class="col-12">
-                    <h3 class="fw-semibold mb-3">
-                        <i class="fas fa-history me-2" style="color: var(--rh-red);"></i>လတ်တလော လှုပ်ရှားမှုများ
-                    </h3>
-                    <div th:if="${recentActivity.empty}" class="empty-state">
-                        <div class="empty-icon">
-                            <i class="fas fa-inbox"></i>
-                        </div>
-                        <p class="text-muted mb-0">လတ်တလော တောင်းခံမှု သို့မဟုတ် လှူဒါန်းမှု မှတ်တမ်း မတွေ့ရှိပါ။</p>
-                        <a href="/user/request-blood" class="btn btn-primary btn-sm">
-                            <i class="fas fa-plus me-1"></i>သွေးတောင်းခံမှု တင်သွင်းရန်
-                        </a>
-                    </div>
-                    <div th:unless="${recentActivity.empty}">
-                        <ul class="activity-list">
-                            <li th:each="activity : ${recentActivity}" class="activity-item">
-                                <div class="activity-icon" th:classappend="${activity.type == 'request' ? 'red' : 'teal'}">
-                                    <i th:classappend="${activity.type == 'request' ? 'fas fa-hand-holding-medical' : 'fas fa-tint'}"></i>
-                                </div>
-                                <div class="activity-content">
-                                    <div class="activity-title" th:text="${activity.type == 'request' ? 'Blood Request' : 'Blood Donation'}">သွေးတောင်းခံမှု</div>
-                                    <div class="activity-meta">
-                                        <span th:text="${activity.hospitalName}">မြို့တော် ဆေးရုံကြီး</span>
-                                        <span th:if="${activity.type == 'request'}"> · <span th:text="${activity.urgencyDisplayName}">အလွန်အရေးကြီး</span></span>
-                                        <span th:if="${activity.type == 'donation'}"> · <span th:text="${activity.preferredDate}">ဇန် ၂၀၊ ၂၀၂၄</span></span>
-                                    </div>
-                                </div>
-                                <div class="activity-status">
-                                    <span class="badge status-badge"
-                                          th:classappend="${activity.statusBadgeClass}"
-                                          th:text="${activity.statusDisplayName}">စစ်ဆေးရန် စောင့်ဆိုင်းနေပါသည်</span>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
+        <p class="u-empty" th:if="${#lists.isEmpty(savedHospitals)}" data-i18n="u.saved.empty" th:text="#{u.saved.empty}"></p>
+        <form class="u-section-top" th:each="f : ${savedHospitals}" method="post" th:action="@{/user/saved-hospitals/{id}(id=${f.id})}">
+          <a th:href="@{/hospitals/{id}(id=${f.id})}" th:data-hospital-en="${f.name}" th:data-hospital-my="${f.myanmarName}"
+             th:text="${#locale.language == 'my' ? f.myanmarName : f.name}"></a>
+          <input type="hidden" name="save" value="false">
+          <button data-i18n="u.saved.remove" th:text="#{u.saved.remove}"></button>
+        </form>
+      </section>
+      <section class="u-panel" th:if="${overview != null and !#lists.isEmpty(overview.recent)}">
+        <div class="u-section-top">
+          <h2 data-i18n="u.recent" th:text="#{u.recent}"></h2>
+          <a href="/user/history" data-i18n="u.history" th:text="#{u.history}"></a>
         </div>
-    </div>
-
-    <!-- Footer -->
-    <footer class="compact-footer">
-        <div class="container">
-            <div class="row align-items-center g-3">
-                <div class="col-md-4">
-                    <div class="footer-brand">
-                        <i class="fas fa-heart-pulse"></i>RedHope
-                    </div>
-                    <p class="footer-tagline">အသက်ပေါင်းများစွာကို ကယ်တင်နိုင်ရန် သွေးလှူရှင်များနှင့် ဆေးရုံများကို တိုက်ရိုက် ချိတ်ဆက်ပေးနေပါသည်။</p>
-                    <div class="footer-social">
-                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                    </div>
-                </div>
-                <div class="col-md-8">
-                    <ul class="footer-links">
-                        <li><a href="/signup">သွေးလှူဒါန်းရန်</a></li>
-                        <li><a href="/signup">သွေးတောင်းခံရန်</a></li>
-                        <li><a href="#how-it-works">လုပ်ဆောင်ပုံ အဆင့်ဆင့်</a></li>
-                        <li><a href="#knowledge">သွေးဆိုင်ရာ ဗဟုသုတများ</a></li>
-                        <li><a href="#about">ကျွန်ုပ်တို့အကြောင်း</a></li>
-                        <li><a href="#">ဆက်သွယ်ရန်</a></li>
-                        <li><a href="#">ကိုယ်ရေးအချက်အလက် မူဝါဒ</a></li>
-                        <li><a href="#">ဝန်ဆောင်မှု စည်းမျဉ်းများ</a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p class="mb-0">&copy; 2026 RedHope.မူပိုင်ခွင့်များအားလုံး လက်ဝယ်ထားရှိပြီးဖြစ်သည်။ အသက်ပေါင်းများစွာကို ကယ်တင်နိုင်ရန် ဂရုစိုက်ဖန်တီးထားပါသည်။</p>
-            </div>
-        </div>
-    </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/js/dashboard.js"></script>
-    <script>
-        (function() {
-            var navbar = document.getElementById('userNav');
-            if (!navbar) return;
-
-            function updateNavbar() {
-                if (window.scrollY > 50) {
-                    navbar.classList.add('scrolled');
-                } else {
-                    navbar.classList.remove('scrolled');
-                }
-            }
-
-            window.addEventListener('scroll', updateNavbar, { passive: true });
-            updateNavbar();
-        })();
-    </script>
-</body>
+        <article class="u-work-card" th:each="event:${overview.recent}">
+          <h3 th:text="${event.hospital}"></h3>
+          <p>
+            <span th:data-i18n="${event.kind == 'requests' ? 'kind.REQUEST' : 'kind.DONATION'}" th:text="${event.kind == 'requests' ? #messages.msg('kind.REQUEST') : #messages.msg('kind.DONATION')}"></span> · <span data-i18n="u.submitted" th:text="#{u.submitted}"></span> <time th:text="${#temporals.format(event.submittedAt,'yyyy-MM-dd HH:mm')}"></time>
+          </p>
+          <span class="u-status" th:attr="data-status=${event.status}">
+            <span th:if="${event.status == 'CANCELLATION_REQUESTED'}" data-i18n="u.cancel.pending" th:text="#{u.cancel.pending}"></span>
+            <span th:unless="${event.status == 'CANCELLATION_REQUESTED'}" th:data-i18n="${'status.'+event.status}" th:text="#{${'status.'+event.status}}"></span>
+          </span>
+          <a th:href="@{/user/{kind}/{id}(kind=${event.kind},id=${event.id})}">
+            <span data-i18n="u.details" th:text="#{u.details}"></span> ↗</a>
+        </article>
+      </section>
+    </main>
+    <footer th:replace="~{fragments/ui :: footer}"></footer>
+  </body>
 </html>

@@ -1,0 +1,16 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title th:text="#{ops.history}"></title>
+<th:block th:replace="~{fragments/ui :: head}"></th:block>
+
+</head>
+<body>
+<header th:replace="~{fragments/ui :: header}"></header>
+<main id="main-content" class="ops">
+<h1 data-i18n="ops.history" th:text="#{ops.history}"></h1>
+<p th:if="${#lists.isEmpty(adminActivity)}" data-i18n="ops.empty" th:text="#{ops.empty}"></p>
+<section><th:block th:replace="~{admin/dashboard :: entry}"></th:block></section>
+<a th:if="${older != null}" th:href="@{/admin/activity(before=${older})}" data-i18n="ops.older" th:text="#{ops.older}"></a>
+</main></body></html>

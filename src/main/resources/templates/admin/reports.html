@@ -1,0 +1,39 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title th:text="#{reports.title}"></title>
+<th:block th:replace="~{fragments/ui :: head}"></th:block>
+
+</head>
+<body>
+<header th:replace="~{fragments/ui :: header}"></header>
+<main id="main-content" class="ops">
+<h1 th:text="#{reports.title}"></h1>
+<form class="ops-filter" method="get">
+<label><span th:text="#{reports.kind}"></span><select name="kind">
+<option value="REQUESTS" th:selected="${kind=='REQUESTS'}" th:text="#{u.requests}"></option>
+<option value="DONATIONS" th:selected="${kind=='DONATIONS'}" th:text="#{u.donations}"></option>
+<option value="TRANSFERS" th:selected="${kind=='TRANSFERS'}" th:text="#{reports.transfers}"></option>
+</select></label>
+<label><span th:text="#{ops.region}"></span><select name="region"><option value="" th:text="#{ops.all}"></option>
+<option th:each="reg : ${regions}" th:selected="${reg == region}" th:text="${reg}"></option></select></label>
+<label><span th:text="#{nav.hospitals}"></span><select name="siteId"><option value="" th:text="#{ops.all}"></option>
+<option th:each="h : ${sites}" th:value="${h.id}" th:selected="${siteId == h.id}" th:text="|${h.name} (#${h.id})|"></option></select></label>
+<label><span th:text="#{ops.from}"></span><input name="from" type="date" th:value="${from}"></label>
+<label><span th:text="#{ops.to}"></span><input name="to" type="date" th:value="${to}"></label>
+<button th:text="#{ops.apply}"></button><a href="/admin/reports" th:text="#{ops.clear}"></a>
+</form>
+<section>
+<h2><span th:text="#{reports.total}"></span> · <span th:text="${total}"></span></h2>
+<p th:if="${kind=='TRANSFERS'}" th:text="#{reports.scope}"></p>
+<p th:if="${#lists.isEmpty(rows)}" th:text="#{ops.empty}"></p>
+<div style="overflow-x:auto" tabindex="0" th:unless="${#lists.isEmpty(rows)}">
+<table><thead><tr><th>ID</th><th th:text="#{ops.date}"></th><th th:text="#{nav.hospitals}"></th><th th:text="#{ops.status}"></th></tr></thead>
+<tbody><tr th:each="row : ${rows}">
+<td th:text="${row.id}"></td><td th:text="${row.stamp}"></td>
+<td><span th:text="${row.site}"></span><span th:if="${kind=='TRANSFERS'}" th:text="| → ${row.destination}|"></span></td>
+<td th:text="${#messages.msg('status.' + row.phase)}"></td></tr></tbody></table></div>
+<a th:if="${page > 0}" th:href="@{/admin/reports(kind=${kind},siteId=${siteId},region=${region},from=${from},to=${to},page=${page - 1})}" th:text="#{u.previous}"></a>
+<a th:if="${more}" th:href="@{/admin/reports(kind=${kind},siteId=${siteId},region=${region},from=${from},to=${to},page=${page + 1})}" th:text="#{u.next}"></a>
+</section></main></body></html>

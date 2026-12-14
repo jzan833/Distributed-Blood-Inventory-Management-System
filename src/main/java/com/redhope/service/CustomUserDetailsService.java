@@ -30,13 +30,10 @@ public class CustomUserDetailsService implements UserDetailsService {
                 new SimpleGrantedAuthority(user.getRole().name())
         );
 
-        return new org.springframework.security.core.userdetails.User(
+        return new AuthenticatedAccount(
                 user.getEmail(),
                 user.getPassword(),
                 user.getStatus() == com.redhope.enums.UserStatus.ACTIVE,
-                true,
-                true,
-                true,
                 authorities
         );
     }

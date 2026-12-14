@@ -25,7 +25,7 @@ public class EmailTemplateService {
         try {
             return templateEngine.process(templateName, context);
         } catch (Exception e) {
-            logger.error("Failed to render email template '{}': {}", templateName, e.getMessage());
+            logger.error("Email template rendering failed.");
             throw e;
         }
     }

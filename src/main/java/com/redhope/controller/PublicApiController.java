@@ -5,20 +5,19 @@ import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.redhope.dto.CriticalBroadcastDTO;
-import com.redhope.service.BroadcastService;
+import com.redhope.service.UrgentNeedService;
 
 @RestController
 public class PublicApiController {
 
-    private final BroadcastService broadcastService;
+    private final UrgentNeedService broadcastService;
 
-    public PublicApiController(BroadcastService broadcastService) {
+    public PublicApiController(UrgentNeedService broadcastService) {
         this.broadcastService = broadcastService;
     }
 
     @GetMapping("/api/public/critical-broadcasts")
-    public List<CriticalBroadcastDTO> getCriticalBroadcasts() {
-        return broadcastService.getActiveBroadcasts();
+    public List<UrgentNeedService.Need> getCriticalBroadcasts() {
+        return broadcastService.active();
     }
 }

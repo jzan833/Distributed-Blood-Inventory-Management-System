@@ -1,0 +1,83 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head>
+<th:block th:fragment="head">
+  <link rel="icon" type="image/svg+xml" href="/images/brand/favicon.svg">
+  <link rel="alternate icon" href="/images/brand/favicon.ico">
+  <link rel="stylesheet" href="/css/experience.css">
+  <script src="/js/experience.js" defer></script>
+  <script th:if="${adminExperience == true}" src="/js/operations.js" defer></script>
+  <link th:if="${adminExperience == true}" rel="stylesheet" href="/css/admin-experience.css">
+  <th:block th:if="${userExperience == true}">
+    <link rel="stylesheet" href="/css/user-experience.css">
+    <script src="/js/user-ui.js" defer></script>
+    <script type="module" src="/js/public-3d.js"></script>
+    <noscript><style>.rh-user .u-sidebar{position:static;transform:none;width:auto;max-width:none;border:0}.rh-user main,.rh-user .u-footer{margin-left:0}.rh-user .u-dock{display:none}.rh-user .u-filters,.rh-user .u-filter-tabs,.rh-user [data-history-clear],.rh-user [data-history-prev],.rh-user [data-history-next],.rh-user [data-review-edit]{display:none}</style></noscript>
+  </th:block>
+  <link rel="apple-touch-icon" href="/images/brand/apple-touch-icon.png">
+  <th:block th:if="${publicExperience == true}">
+    <link rel="stylesheet" href="/css/public-experience.css">
+    <script src="/js/public-ui.js" defer></script>
+    <script type="module" src="/js/public-3d.js"></script>
+  </th:block>
+  <noscript><style>.admin-sidebar,.hospital-sidebar{position:static!important;width:100%!important;height:auto!important;transform:none!important}.admin-main-content,.hospital-main-content{margin-left:0!important}.rh-progress{display:none!important}.rh-public .p-header{flex-wrap:wrap}.rh-public .p-nav{display:flex;flex-wrap:wrap;order:3;width:100%;gap:16px}.rh-public .p-motion{display:none}</style></noscript>
+</th:block>
+</head><body>
+<th:block th:fragment="header">
+<header th:if="${adminExperience == true}" class="rh-header rh-admin-header">
+  <a class="rh-logo" th:href="${superAdminExperience == true ? '/admin/dashboard' : '/hospital/dashboard'}"><img src="/images/brand/mark.svg" width="28" height="32" alt="">redhope.</a>
+<button type="button" class="ops-toggle" hidden aria-controls="ops-nav" aria-expanded="false">☰ <span data-i18n="ops.menu" th:text="#{ops.menu}"></span></button>
+<nav id="ops-nav" th:aria-label="#{ops.menu}">
+<th:block th:if="${superAdminExperience == true}">
+<strong><span data-i18n="ops.super" th:text="#{ops.super}"></span></strong>
+  <a href="/admin/dashboard" th:attr="aria-current=${#strings.startsWith(adminPath, '/admin/dashboard') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg><span data-i18n="nav.dashboard" th:text="#{nav.dashboard}"></span></a>
+  <a href="/admin/hospitals" th:attr="aria-current=${#strings.startsWith(adminPath, '/admin/hospitals') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 21V4h16v17H4 M9 10h6 M12 7v6 M10 21v-5h4v5"/></svg><span data-i18n="nav.hospitals" th:text="#{nav.hospitals}"></span></a>
+  <a href="/admin/users" th:attr="aria-current=${#strings.startsWith(adminPath, '/admin/users') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M3 20a7 6 0 0 1 14 0 M18 5q5 4 0 7 M19 15q3 1 3 5"/></svg><span data-i18n="ops.users" th:text="#{ops.users}"></span></a>
+  <a href="/admin/directory" th:attr="aria-current=${#strings.startsWith(adminPath, '/admin/directory') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg><span data-i18n="admin.directory" th:text="#{admin.directory}"></span></a>
+  <a href="/admin/public-content" th:attr="aria-current=${#strings.startsWith(adminPath, '/admin/public-content') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 3h16v18H4z M8 8h8 M8 12h8 M8 16h5"/></svg><span data-i18n="ops.content" th:text="#{ops.content}"></span></a>
+  <a href="/admin/inventory-adjustments" th:attr="aria-current=${#strings.startsWith(adminPath, '/admin/inventory-adjustments') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2-6L3 9 M3 4v5h5 M12 7v5l4 2"/></svg><span data-i18n="ops.audit" th:text="#{ops.audit}"></span></a>
+  <a href="/admin/notification-deliveries" th:attr="aria-current=${#strings.startsWith(adminPath, '/admin/notification-deliveries') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg><span data-i18n="admin.deliveries" th:text="#{admin.deliveries}"></span></a>
+  <a href="/admin/reports" th:attr="aria-current=${#strings.startsWith(adminPath, '/admin/reports') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M3 4h18v13H9l-5 4v-4H3z M7 9h10 M7 13h6"/></svg><span data-i18n="reports.title" th:text="#{reports.title}"></span></a>
+  <a href="/admin/activity" th:attr="aria-current=${#strings.startsWith(adminPath, '/admin/activity') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M3 4h18v13H9l-5 4v-4H3z M7 9h10 M7 13h6"/></svg><span data-i18n="ops.history" th:text="#{ops.history}"></span></a>
+  <a href="/admin/support" th:attr="aria-current=${#strings.startsWith(adminPath, '/admin/support') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M3 4h18v13H9l-5 4v-4H3z M7 9h10 M7 13h6"/></svg><span data-i18n="support.title" th:text="#{support.title}"></span></a>
+  <a href="/admin/notification-settings" th:attr="aria-current=${#strings.startsWith(adminPath, '/admin/notification-settings') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4 M13 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg><span data-i18n="ops.settings" th:text="#{ops.settings}"></span></a>
+</th:block>
+<th:block th:if="${superAdminExperience == false}">
+<strong><span data-i18n="ops.site" th:text="#{ops.site}"></span></strong>
+  <a href="/hospital/dashboard" th:attr="aria-current=${#strings.startsWith(adminPath, '/hospital/dashboard') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg><span data-i18n="nav.dashboard" th:text="#{nav.dashboard}"></span></a>
+  <a href="/hospital/requests" th:attr="aria-current=${#strings.startsWith(adminPath, '/hospital/requests') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M8 5H4v16h16V5h-4 M8 3h8v4H8z M8 12h8 M8 16h6"/></svg><span data-i18n="u.requests" th:text="#{u.requests}"></span></a>
+  <a href="/hospital/donations" th:attr="aria-current=${#strings.startsWith(adminPath, '/hospital/donations') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 5h16v16H4z M8 3v4m8-4v4 M4 10h16 M9 15l2 2 4-4"/></svg><span data-i18n="u.donations" th:text="#{u.donations}"></span></a>
+  <a href="/hospital/inventory" th:attr="aria-current=${#strings.startsWith(adminPath, '/hospital/inventory') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 2C10 6 5 11 5 15a7 7 0 1 0 14 0c0-4-5-9-7-13z M9 15q0 3 3 3"/></svg><span data-i18n="admin.inventory" th:text="#{admin.inventory}"></span></a>
+  <a href="/hospital/urgent-needs" th:attr="aria-current=${#strings.startsWith(adminPath, '/hospital/urgent-needs') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span data-i18n="nav.urgent" th:text="#{nav.urgent}"></span></a>
+  <a href="/hospital/notifications" th:attr="aria-current=${#strings.startsWith(adminPath, '/hospital/notifications') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 18h16l-2-4V9a6 6 0 1 0-12 0v5z M10 21h4"/></svg><span data-i18n="u.notifications" th:text="#{u.notifications}"></span></a>
+  <a href="/hospital/support" th:attr="aria-current=${#strings.startsWith(adminPath, '/hospital/support') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M3 4h18v13H9l-5 4v-4H3z M7 9h10 M7 13h6"/></svg><span data-i18n="support.title" th:text="#{support.title}"></span></a>
+  <a href="/hospital/notification-settings" th:attr="aria-current=${#strings.startsWith(adminPath, '/hospital/notification-settings') ? 'page' : null}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4 M13 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg><span data-i18n="ops.settings" th:text="#{ops.settings}"></span></a>
+</th:block>
+</nav>
+  <nav class="rh-languages" aria-label="Language"><a href="?lang=my" data-language="my" lang="my">MYA</a><a href="?lang=en" data-language="en" lang="en">ENG</a></nav>
+  <form action="/logout" method="post"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button data-i18n="u.logout" th:text="#{u.logout}"></button></form>
+  <span class="rh-sr" id="language-status" role="status"></span>
+</header>
+<th:block th:if="${userExperience == true}"><header th:replace="~{fragments/user :: userHeader}"></header></th:block>
+<th:block th:if="${publicExperience == true}"><header th:replace="~{fragments/public :: header}"></header></th:block>
+<header th:unless="${publicExperience == true or userExperience == true or adminExperience == true}" class="rh-header">
+  <a class="rh-logo" href="/" aria-label="Redhope"><img src="/images/drop.svg" width="26" height="32" alt=""><span>Redhope</span></a>
+  <nav class="rh-nav" aria-label="Main navigation">
+    <a href="/hospitals" data-i18n="nav.hospitals" th:text="#{nav.hospitals}">Hospitals</a>
+    <a href="/health-information" data-i18n="nav.health" th:text="#{nav.health}">Health information</a>
+    <a href="/urgent-needs" data-i18n="nav.urgent" th:text="#{nav.urgent}">Urgent needs</a>
+    <a href="/login" data-i18n="nav.account" th:text="#{nav.account}">My account</a>
+  </nav>
+  <nav class="rh-languages" aria-label="Language">
+    <a href="?lang=my" lang="my" data-language="my" th:attr="aria-current=${#locale.language == 'my' ? 'true' : 'false'}">MYA</a>
+    <span aria-hidden="true">/</span>
+    <a href="?lang=en" lang="en" data-language="en" th:attr="aria-current=${#locale.language == 'en' ? 'true' : 'false'}">ENG</a>
+  </nav>
+  <span class="rh-sr" id="language-status" role="status" aria-live="polite"></span>
+  <span hidden aria-hidden="true"><span th:each="key : ${ {'form.required.error','form.select.error','form.checkbox.error','form.date.error','form.invalid.error','form.length.error','form.leave','form.sending','form.errors','form.empty','form.yes','form.no','auth.show','auth.hide'} }" th:attr="data-i18n=${key}" th:text="#{${key}}"></span></span>
+</header>
+</th:block>
+<th:block th:fragment="footer">
+<footer th:if="${userExperience == true}" class="u-footer"><a href="/" data-i18n="public.back.home" th:text="#{public.back.home}"></a><a href="/#how-it-works" data-i18n="home.how" th:text="#{home.how}"></a><a href="/videos/CREDITS.txt" data-i18n="public.music.credits" th:text="#{public.music.credits}"></a><span>redhope.</span></footer>
+<th:block th:if="${publicExperience == true}"><footer th:replace="~{fragments/public :: footer}"></footer></th:block>
+<footer th:unless="${publicExperience == true or userExperience == true}" class="rh-footer"><a class="rh-logo" href="/"><img src="/images/drop.svg" width="20" height="25" alt="">Redhope</a><p data-i18n="footer.copy" th:text="#{footer.copy}"></p><a href="/directory-policy" data-i18n="footer.policy" th:text="#{footer.policy}"></a></footer>
+</th:block>
+</body></html>

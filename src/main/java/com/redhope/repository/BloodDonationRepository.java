@@ -15,6 +15,17 @@ import java.util.List;
 
 public interface BloodDonationRepository extends JpaRepository<BloodDonation, Long> {
 
+    interface Ownership { Long getHospitalId(); Long getDonorId(); }
+    @Query("SELECT d.hospital.id AS hospitalId, d.donor.id AS donorId FROM BloodDonation d WHERE d.id = :id")
+    java.util.Optional<Ownership> findOwnership(@Param("id") Long id);
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT d FROM BloodDonation d WHERE d.id = :id")
+    java.util.Optional<BloodDonation> findLockedById(@Param("id") Long id);
+
+    @Query("SELECT d FROM BloodDonation d JOIN FETCH d.donor JOIN FETCH d.hospital WHERE d.id = :id")
+    java.util.Optional<BloodDonation> findDetailedById(@Param("id") Long id);
+
     List<BloodDonation> findByDonorOrderByRequestedAtDesc(User donor);
 
     Page<BloodDonation> findByHospitalOrderByPreferredDateAsc(Hospital hospital, Pageable pageable);

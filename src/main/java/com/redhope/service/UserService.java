@@ -69,6 +69,9 @@ public class UserService {
     public User banUser(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userId));
+        if (user.getRole() == Role.ROLE_SUPER_ADMIN) {
+            throw new IllegalArgumentException("The sole super admin cannot be banned.");
+        }
         user.setStatus(UserStatus.BANNED);
         return userRepository.save(user);
     }

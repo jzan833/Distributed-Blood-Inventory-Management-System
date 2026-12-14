@@ -11,11 +11,15 @@ spring:
   application:
     name: RedHope
 
+  # Render may already select prod through SPRING_PROFILES_ACTIVE.
+  profiles:
+    group:
+      prod: v2
+
+  flyway:
+    enabled: false
+
   datasource:
-    url: jdbc:mariadb://mysql-redhope-redhope.c.aivencloud.com:14302/defaultdb?sslMode=REQUIRED
-    username: avnadmin
-    password:  ${DB_PASSWORD}
-    #
     driver-class-name: org.mariadb.jdbc.Driver
     hikari:
       maximum-pool-size: 10
@@ -26,12 +30,12 @@ spring:
 
   sql:
     init:
-      mode: always
+      mode: never
 
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MariaDBDialect
@@ -50,13 +54,10 @@ spring:
     cache: false
     check-template-location: true
 
-  # --- Mailtrap Live SMTP Setup ---
+  # Only the production profile selects live mail.
   mail:
-    host: live.smtp.mailtrap.io
+    host: sandbox.smtp.mailtrap.io
     port: 2525
-    username: api
-    password: ${MAIL_PASSWORD} #Mailtrap Sending Domains 
-    #
     properties:
       mail:
         smtp:
@@ -65,8 +66,7 @@ spring:
             enable: true
             required: true
     from:
-      address: ${MAIL_FROM:no-reply@redhope.site} # Domain Verify 
-      
+      address: synthetic@example.test
       name: RedHope Blood Donation System
 
   messages:
@@ -79,13 +79,12 @@ spring:
 logging:
   level:
     com.redhope: INFO
-    org.springframework.security: DEBUG
-    org.hibernate.SQL: DEBUG
-    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    org.springframework.security: INFO
+    org.hibernate.SQL: WARN
+    org.hibernate.orm.jdbc.bind: WARN
 
 ---
 # Development Profile Overrides
----
 spring:
   config:
     activate:
@@ -102,28 +101,4 @@ spring:
 logging:
   level:
     com.redhope: DEBUG
-    org.springframework.security: DEBUG
-
----
-# Production Profile Overrides
----
-spring:
-  config:
-    activate:
-      on-profile: prod
-
-  jpa:
-    hibernate:
-      ddl-auto: validate
-    show-sql: false
-
-  datasource:
-    hikari:
-      maximum-pool-size: 20
-      minimum-idle: 10
-
-logging:
-  level:
-    com.redhope: WARN
-    org.springframework.security: WARN
-    org.hibernate: WARN
+    org.springframework.security: INFO

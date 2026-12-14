@@ -1,0 +1,42 @@
+# Shared V2 settings. The prod profile supplies its own datasource.
+# The first migration requires an empty schema. Never baseline a populated V1.
+redhope:
+  notifications:
+    worker-enabled: true
+spring:
+  mail:
+    properties:
+      mail:
+        smtp:
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+  servlet:
+    multipart:
+      # Synthetic fixtures only; keep bounded uploads in memory rather than a public/temp file.
+      max-file-size: 4KB
+      max-request-size: 12KB
+      file-size-threshold: 12KB
+  flyway:
+    enabled: true
+    create-schemas: false
+    baseline-on-migrate: false
+    validate-on-migrate: true
+    clean-disabled: true
+  sql:
+    init:
+      mode: never
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+---
+# Only standalone v2 needs the launcher's explicit, isolated target.
+spring:
+  config:
+    activate:
+      on-profile: "!prod"
+  datasource:
+    url: ${V2_DATABASE_URL}
+    username: ${V2_DATABASE_USER}
+    password: ${V2_DATABASE_PASSWORD}

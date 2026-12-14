@@ -21,20 +21,33 @@ import jakarta.validation.Valid;
 @Controller
 @RequestMapping
 public class PublicController {
+    @ModelAttribute("governmentFacilities") public java.util.List<com.redhope.service.PublicDirectoryService.Facility> governmentFacilities(jakarta.servlet.http.HttpServletRequest request){return request.getRequestURI().equals("/")||request.getRequestURI().equals("/redhope")?directory.gallery():java.util.List.of();}
 
     private final AuthService authService;
+    private final com.redhope.service.UrgentNeedService needs;
+    private final com.redhope.service.PublicInformationService information;
+    private final com.redhope.service.PublicDirectoryService directory;
 
-    public PublicController(AuthService authService) {
+    public PublicController(AuthService authService,com.redhope.service.UrgentNeedService needs,com.redhope.service.PublicInformationService information,com.redhope.service.PublicDirectoryService directory) {
         this.authService = authService;
+        this.needs=needs;
+        this.information=information;
+        this.directory=directory;
     }
 
     @GetMapping("/")
-    public String landing() {
+    public String landing(Model model) {
+        model.addAttribute("activeNeeds",needs.active());
+        model.addAttribute("healthItems",information.featured());
+        model.addAttribute("announcements",information.published("ANNOUNCEMENT",null));
         return "public/landing";
     }
 
     @GetMapping("/redhope")
-    public String redhope() {
+    public String redhope(Model model) {
+        model.addAttribute("activeNeeds",needs.active());
+        model.addAttribute("healthItems",information.featured());
+        model.addAttribute("announcements",information.published("ANNOUNCEMENT",null));
         return "public/landing";
     }
 

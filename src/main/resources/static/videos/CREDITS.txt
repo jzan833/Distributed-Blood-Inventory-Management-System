@@ -1,0 +1,18 @@
+REDHOPE tutorial music
+
+"Carefree" — Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+Track and license: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400037
+Source recording: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3
+
+Changes: continuous 20-second excerpts, normalized loudness, fade-in/fade-out,
+and AAC encoding. No audio clip looping or generated repeating tone bed.
+About: source 00:10–00:30; Use: 00:40–01:00;
+Request: 01:20–01:40; Donate: 02:00–02:20.
+The portrait and landscape versions use the same passage for each topic.
+Instruments credited by the composer: ukulele, guitar, marimba, glockenspiel,
+percussion. Music is played only after the user's Play action.
+
+The video illustrations, captions and posters are original REDHOPE material.
+Hospital photographs have separate attribution in /images/hospitals/CREDITS.md.

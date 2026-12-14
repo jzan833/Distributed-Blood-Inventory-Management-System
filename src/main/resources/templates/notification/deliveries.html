@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Delivery problems - RedHope</title><th:block th:replace="~{fragments/ui :: head}"></th:block></head>
+<body style="font-family:Arial,sans-serif;max-width:850px;margin:auto;padding:1rem"><header th:replace="~{fragments/ui :: header}"></header><main><a href="/admin/dashboard"><span data-i18n="legacy.67b696468610" th:text="#{legacy.67b696468610}">Dashboard</span></a><h1><span data-i18n="legacy.85edfc5c3d03" th:text="#{legacy.85edfc5c3d03}">Notification delivery operations</span></h1>
+<p><span data-i18n="legacy.bda6b733fb98" th:text="#{legacy.bda6b733fb98}">SMTP acceptance does not prove inbox arrival or reading. UNKNOWN means the email may already have been accepted; retry can duplicate it. Pending notifications survive restarts. Worker must be enabled with a trusted public URL.</span></p>
+<p th:if="${successMessage}" th:text="${successMessage}"></p><p th:if="${errorMessage}" th:text="${errorMessage}"></p>
+<section th:each="delivery : ${deliveries}" style="padding:1rem;border:1px solid #ddd;margin:1rem 0">
+<p th:text="|#${delivery.id} / ${delivery.kind} / ${delivery.state} / attempts ${delivery.attempts} / ${delivery.failureCode}|"></p><time th:text="${delivery.createdAt}"></time>
+<form th:if="${delivery.state == 'FAILED' || delivery.state == 'UNKNOWN'}" th:action="@{/admin/notification-deliveries/{id}/retry(id=${delivery.id})}" method="post">
+<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><label><span data-i18n="legacy.bbbfdc408ed8" th:text="#{legacy.bbbfdc408ed8}">Operational reason (no patient or medical details)</span><input name="reason" required maxlength="500"></label><button data-i18n="legacy.2b228016967e" th:text="#{legacy.2b228016967e}">Retry (may duplicate uncertain delivery)</button></form>
+</section>
+<h2><span data-i18n="legacy.a7fe38e5c00b" th:text="#{legacy.a7fe38e5c00b}">Account email deliveries</span></h2><a href="/admin/notification-settings"><span data-i18n="legacy.3e266c953890" th:text="#{legacy.3e266c953890}">Email language / အီးမေးလ်ဘာသာစကား</span></a>
+<p><span data-i18n="legacy.d1665b4c73df" th:text="#{legacy.d1665b4c73df}">Account links retain their original expiry. For expired or used links, request a new link. Recovery must follow the operator verification procedure.</span></p>
+<section th:each="delivery : ${accountDeliveries}" style="padding:1rem;border:1px solid #ddd;margin:1rem 0">
+<p th:text="|#${delivery.id} / ${delivery.kind} / ${delivery.state} / attempts ${delivery.attempts} / ${delivery.failureCode}|"></p><time th:text="${delivery.createdAt}"></time>
+<form th:if="${delivery.state == 'FAILED' || delivery.state == 'UNKNOWN'}" th:action="@{/admin/account-mail/{id}/retry(id=${delivery.id})}" method="post">
+<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><label><span data-i18n="legacy.5658bb0b3c0b" th:text="#{legacy.5658bb0b3c0b}">Operational reason (no credentials or medical details)</span><input name="reason" required maxlength="500"></label><button data-i18n="legacy.2b228016967e" th:text="#{legacy.2b228016967e}">Retry (may duplicate uncertain delivery)</button></form>
+</section></main></body></html>

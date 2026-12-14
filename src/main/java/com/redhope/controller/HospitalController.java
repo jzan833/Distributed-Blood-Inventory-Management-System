@@ -5,10 +5,13 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.security.core.Authentication;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,7 +30,7 @@ import com.redhope.enums.RequestStatus;
 import com.redhope.repository.HospitalRepository;
 import com.redhope.repository.UserRepository;
 import com.redhope.repository.BloodDonationRepository;
-import com.redhope.service.DashboardService;
+import com.redhope.service.OperationsService;
 import com.redhope.service.DonationService;
 import com.redhope.service.InventoryService;
 import com.redhope.service.BloodRequestService;
@@ -40,7 +43,7 @@ public class HospitalController {
 
     private final UserRepository userRepository;
     private final HospitalRepository hospitalRepository;
-    private final DashboardService dashboardService;
+    private final OperationsService operations;
     private final InventoryService inventoryService;
     private final BloodRequestService bloodRequestService;
     private final BloodDonationRepository bloodDonationRepository;
@@ -48,14 +51,14 @@ public class HospitalController {
 
     public HospitalController(UserRepository userRepository,
                             HospitalRepository hospitalRepository,
-                            DashboardService dashboardService,
+                            OperationsService operations,
                             InventoryService inventoryService,
                             BloodRequestService bloodRequestService,
                             BloodDonationRepository bloodDonationRepository,
                             DonationService donationService) {
         this.userRepository = userRepository;
         this.hospitalRepository = hospitalRepository;
-        this.dashboardService = dashboardService;
+        this.operations = operations;
         this.inventoryService = inventoryService;
         this.bloodRequestService = bloodRequestService;
         this.bloodDonationRepository = bloodDonationRepository;
@@ -63,33 +66,24 @@ public class HospitalController {
     }
 
     @GetMapping("/dashboard")
-    public String dashboard(Model model) {
+    public String dashboard(Model model,
+            @RequestParam(required=false) java.time.LocalDate from,
+            @RequestParam(required=false) java.time.LocalDate to, @RequestParam(defaultValue = "7") int range) {
         User admin = getCurrentUser();
-        Hospital hospital = getHospital(admin);
-
-        long totalRequests = dashboardService.getTotalRequests(hospital);
-        long totalDonations = dashboardService.getTotalDonations(hospital);
-        long pendingRequests = dashboardService.getPendingRequests(hospital);
-        long pendingDonations = dashboardService.getPendingDonations(hospital);
-        long lowStockAlerts = dashboardService.getLowStockAlertsCount(hospital);
-        long todayAppointments = dashboardService.getTodayAppointmentsCount(hospital);
-
-        List<BloodRequest> recentRequests = dashboardService.getRecentRequests(hospital);
-        List<BloodDonation> recentDonations = dashboardService.getRecentDonations(hospital);
-        List<BloodInventory> lowStockItems = dashboardService.getLowStockAlerts(hospital);
-
         model.addAttribute("adminName", admin.getFullName());
-        model.addAttribute("hospitalName", hospital.getName());
-        model.addAttribute("totalRequests", totalRequests);
-        model.addAttribute("totalDonations", totalDonations);
-        model.addAttribute("pendingRequests", pendingRequests);
-        model.addAttribute("pendingDonations", pendingDonations);
-        model.addAttribute("lowStockAlerts", lowStockAlerts);
-        model.addAttribute("todayAppointments", todayAppointments);
-        model.addAttribute("recentRequests", recentRequests);
-        model.addAttribute("recentDonations", recentDonations);
-        model.addAttribute("lowStockItems", lowStockItems);
-
+        model.addAttribute("range", range == 30 || range == 1 ? range : 7);
+        try {
+            Hospital hospital = hospitalRepository.findById(java.util.Objects.requireNonNullElse(admin.getHospitalId(), -1L)).orElse(null);
+            if (hospital == null || admin.getHospitalId() == null) {
+                model.addAttribute("unassigned", true);
+                return "hospital/dashboard";
+            }
+            model.addAttribute("hospitalName", hospital.getName());
+            model.addAttribute("hospitalSuspended", hospital.getStatus() != com.redhope.enums.HospitalStatus.ACTIVE);
+            model.addAllAttributes(operations.hospital(admin, range,from,to));
+        } catch (org.springframework.dao.DataAccessException unavailable) {
+            model.addAttribute("unavailable", true);
+        }
         return "hospital/dashboard";
     }
 
@@ -111,17 +105,23 @@ public class HospitalController {
     @PostMapping("/inventory/update")
     @ResponseBody
     public Map<String, Object> updateStock(@RequestParam("bloodType") String bloodType,
-                                           @RequestParam("unitsAvailable") int unitsAvailable) {
+                                           @RequestParam("unitsAvailable") int unitsAvailable,
+                                           @RequestParam("lowStockThreshold") int lowStockThreshold,
+                                           @RequestParam("version") long version,
+                                           @RequestParam("reason") String reason) {
         User admin = getCurrentUser();
         Hospital hospital = getHospital(admin);
         BloodType type = BloodType.valueOf(bloodType);
 
-        BloodInventory updated = inventoryService.updateStock(hospital, type, unitsAvailable, admin);
+        BloodInventory updated = inventoryService.updateStock(hospital, type, unitsAvailable, lowStockThreshold, version, reason, admin);
 
         return Map.of(
                 "success", true,
                 "bloodType", type.name(),
                 "unitsAvailable", updated.getUnitsAvailable(),
+                "lowStockThreshold", updated.getLowStockThreshold(),
+                "version", updated.getVersion(),
+                "confirmedAt", updated.getConfirmedAt().toString(),
                 "lastUpdated", updated.getLastUpdated().toString()
         );
     }
@@ -140,14 +140,29 @@ public class HospitalController {
                 "success", true,
                 "bloodType", type.name(),
                 "lowStockThreshold", updated.getLowStockThreshold(),
+                "unitsAvailable", updated.getUnitsAvailable(),
+                "version", updated.getVersion(),
                 "lastUpdated", updated.getLastUpdated().toString()
         );
     }
 
+    @ExceptionHandler({IllegalArgumentException.class, OptimisticLockingFailureException.class})
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> inventoryError(RuntimeException exception) {
+        boolean conflict = exception instanceof OptimisticLockingFailureException;
+        String message = conflict ? "Stock has changed. Reload the page and try again." : exception.getMessage();
+        return ResponseEntity.status(conflict ? 409 : 400)
+                .body(Map.of("success", false, "message", message));
+    }
+
     @GetMapping("/requests")
-    public String requests(Model model, @RequestParam(required = false) String status) {
+    public String requests(Model model, @RequestParam(required = false) String status,
+            @RequestParam(required = false) BloodType type,
+            @RequestParam(required = false) com.redhope.enums.Urgency urgency,
+            @RequestParam(defaultValue = "false") boolean cancellation) {
         User admin = getCurrentUser();
         Hospital hospital = getHospital(admin);
+        model.addAttribute("hospitalSuspended", hospital.getStatus() != com.redhope.enums.HospitalStatus.ACTIVE);
 
         List<BloodRequest> requests;
         if (status != null && !status.isEmpty()) {
@@ -163,7 +178,14 @@ public class HospitalController {
 
         model.addAttribute("adminName", admin.getFullName());
         model.addAttribute("hospitalName", hospital.getName());
-        model.addAttribute("requests", requests);
+        model.addAttribute("types", BloodType.values());
+        model.addAttribute("urgencies", com.redhope.enums.Urgency.values());
+        model.addAttribute("requests", requests.stream()
+                .filter(row -> type == null || row.getBloodType() == type)
+                .filter(row -> urgency == null || row.getUrgency() == urgency)
+                .filter(row -> !cancellation || row.isCancellationRequested() &&
+                        List.of(RequestStatus.PENDING, RequestStatus.INFORMATION_REQUESTED, RequestStatus.APPROVED).contains(row.getStatus()))
+                .toList());
         model.addAttribute("currentFilter", status != null ? status.toUpperCase() : "ALL");
         model.addAttribute("requestStatuses", RequestStatus.values());
 
@@ -180,54 +202,13 @@ public class HospitalController {
         return "hospital/requests";
     }
 
-    @PostMapping("/requests/{id}/approve")
-    public String approveRequest(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes, HttpServletRequest request) {
-        try {
-            User admin = getCurrentUser();
-            Hospital hospital = getHospital(admin);
-
-            BloodRequest updated = bloodRequestService.approveRequest(id, hospital);
-
-            redirectAttributes.addFlashAttribute("successMessage",
-                    "Request #" + updated.getId() + " has been approved successfully.");
-
-            return "redirect:/hospital/requests";
-        } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-            return "redirect:/hospital/requests";
-        }
-    }
-
-    @PostMapping("/requests/{id}/reject")
-    public String rejectRequest(@PathVariable Long id,
-                                @RequestParam(required = false) String rejectionReason,
-                                Model model,
-                                RedirectAttributes redirectAttributes,
-                                HttpServletRequest request) {
-        try {
-            User admin = getCurrentUser();
-            Hospital hospital = getHospital(admin);
-
-            String reason = (rejectionReason != null && !rejectionReason.trim().isEmpty())
-                    ? rejectionReason.trim()
-                    : "No reason provided";
-
-            BloodRequest updated = bloodRequestService.rejectRequest(id, hospital, reason);
-
-            redirectAttributes.addFlashAttribute("successMessage",
-                    "Request #" + updated.getId() + " has been rejected.");
-
-            return "redirect:/hospital/requests";
-        } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-            return "redirect:/hospital/requests";
-        }
-    }
-
     @GetMapping("/donations")
-    public String donations(Model model, @RequestParam(required = false) String status) {
+    public String donations(Model model, @RequestParam(required = false) String status,
+            @RequestParam(required = false) LocalDate date,
+            @RequestParam(defaultValue = "false") boolean awaiting) {
         User admin = getCurrentUser();
         Hospital hospital = getHospital(admin);
+        model.addAttribute("hospitalSuspended", hospital.getStatus() != com.redhope.enums.HospitalStatus.ACTIVE);
 
         List<BloodDonation> donations;
         if (status != null && !status.isEmpty()) {
@@ -243,7 +224,11 @@ public class HospitalController {
 
         model.addAttribute("adminName", admin.getFullName());
         model.addAttribute("hospitalName", hospital.getName());
-        model.addAttribute("donations", donations);
+        model.addAttribute("donations", donations.stream()
+                .filter(row -> date == null || date.equals(row.getPreferredDate()))
+                .filter(row -> !awaiting || row.getStatus() == DonationStatus.COMPLETED
+                        && row.getCheckResult() == com.redhope.enums.DonationCheckResult.AWAITING)
+                .toList());
         model.addAttribute("currentFilter", status != null ? status.toUpperCase() : "ALL");
         model.addAttribute("donationStatuses", DonationStatus.values());
 
@@ -258,66 +243,6 @@ public class HospitalController {
         model.addAttribute("cancelledCount", cancelledCount);
 
         return "hospital/donations";
-    }
-
-    @PostMapping("/donations/{id}/approve")
-    public String approveDonation(@PathVariable Long id,
-                                  RedirectAttributes redirectAttributes) {
-        try {
-            User admin = getCurrentUser();
-            Hospital hospital = getHospital(admin);
-
-            BloodDonation updated = donationService.approveDonation(id, hospital, admin);
-
-            redirectAttributes.addFlashAttribute("successMessage",
-                    "Donation #" + updated.getId() + " has been approved successfully.");
-
-            return "redirect:/hospital/donations";
-        } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-            return "redirect:/hospital/donations";
-        }
-    }
-
-    @PostMapping("/donations/{id}/complete")
-    public String completeDonation(@PathVariable Long id,
-                                   RedirectAttributes redirectAttributes) {
-        try {
-            User admin = getCurrentUser();
-            Hospital hospital = getHospital(admin);
-
-            BloodDonation updated = donationService.completeDonation(id, hospital, admin);
-
-            redirectAttributes.addFlashAttribute("successMessage",
-                    "Donation #" + updated.getId() + " has been marked as completed.");
-
-            return "redirect:/hospital/donations";
-        } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-            return "redirect:/hospital/donations";
-        }
-    }
-
-    @PostMapping("/donations/{id}/cancel")
-    public String cancelDonation(@PathVariable Long id,
-                                 @RequestParam(required = false) String reason,
-                                 RedirectAttributes redirectAttributes) {
-        try {
-            User admin = getCurrentUser();
-            Hospital hospital = getHospital(admin);
-
-            String cancelReason = (reason != null && !reason.trim().isEmpty()) ? reason.trim() : "No reason provided";
-
-            BloodDonation updated = donationService.cancelDonation(id, hospital, admin, cancelReason);
-
-            redirectAttributes.addFlashAttribute("successMessage",
-                    "Donation #" + updated.getId() + " has been cancelled.");
-
-            return "redirect:/hospital/donations";
-        } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-            return "redirect:/hospital/donations";
-        }
     }
 
     private void addCommonAttributes(Model model) {

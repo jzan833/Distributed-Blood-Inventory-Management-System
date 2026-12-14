@@ -1,0 +1,8 @@
+Homepage photograph: National Cancer Institute, Unsplash.
+Source image: https://images.unsplash.com/photo-1576091160399-112ba8d25d1d
+Source page: https://unsplash.com/photos/8YG31Xn4dSw
+License: https://unsplash.com/license
+Downloaded 2026-12-12. Resized/cropped to 480x400 and 960x800, compressed WebP with JPEG fallback.
+Illustrative photograph; it does not represent a Redhope partner or actual user.
+
+drop.svg: original Redhope UI artwork, created for this repository.

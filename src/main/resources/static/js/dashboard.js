@@ -29,7 +29,7 @@ function startCountdown(endDate) {
             if (countdownEl) {
                 countdownEl.innerHTML =
                     '<div class="alert alert-success mb-0">' +
-                    '<i class="fas fa-check-circle me-2"></i>You are now eligible to donate!' +
+                    '<i class="fas fa-check-circle me-2"></i>' + escapeUrgentText(window.redhopeText('donation.interval.passed', 'The software donation interval has passed. Hospital assessment is still required.', 'စနစ်သတ်မှတ် လှူဒါန်းမှုကြားကာလ ပြည့်ပြီးပါပြီ။ ဆေးရုံ စစ်ဆေးမှု လိုသေးသည်။')) +
                     '</div>';
             }
             return;
@@ -46,25 +46,25 @@ function startCountdown(endDate) {
                 '<div class="countdown-item mx-auto">' +
                     '<span class="countdown-digit" id="countdown-days">' + padZero(days) + '</span>' +
                 '</div>' +
-                '<div class="countdown-label">Days</div>' +
+                '<div class="countdown-label">' + (document.documentElement.lang === 'my' ? 'ရက်' : 'Days') + '</div>' +
             '</div>' +
             '<div class="col-3 col-md-2 col-lg-2 text-center">' +
                 '<div class="countdown-item mx-auto">' +
                     '<span class="countdown-digit" id="countdown-hours">' + padZero(hours) + '</span>' +
                 '</div>' +
-                '<div class="countdown-label">Hours</div>' +
+                '<div class="countdown-label">' + (document.documentElement.lang === 'my' ? 'နာရီ' : 'Hours') + '</div>' +
             '</div>' +
             '<div class="col-3 col-md-2 col-lg-2 text-center">' +
                 '<div class="countdown-item mx-auto">' +
                     '<span class="countdown-digit" id="countdown-minutes">' + padZero(minutes) + '</span>' +
                 '</div>' +
-                '<div class="countdown-label">Minutes</div>' +
+                '<div class="countdown-label">' + (document.documentElement.lang === 'my' ? 'မိနစ်' : 'Minutes') + '</div>' +
             '</div>' +
             '<div class="col-3 col-md-2 col-lg-2 text-center">' +
                 '<div class="countdown-item mx-auto">' +
                     '<span class="countdown-digit" id="countdown-seconds">' + padZero(seconds) + '</span>' +
                 '</div>' +
-                '<div class="countdown-label">Seconds</div>' +
+                '<div class="countdown-label">' + (document.documentElement.lang === 'my' ? 'စက္ကန့်' : 'Seconds') + '</div>' +
             '</div>' +
             '</div>';
 
@@ -103,6 +103,12 @@ function initializeUrgentNeedsRefresh() {
     }, 60000);
 }
 
+function escapeUrgentText(value) {
+    var element = document.createElement('span');
+    element.textContent = value == null ? '' : String(value);
+    return element.innerHTML;
+}
+
 function updateUrgentNeeds(data) {
     var container = document.getElementById('urgent-needs-container');
     if (!container) return;
@@ -110,7 +116,7 @@ function updateUrgentNeeds(data) {
     if (data.length === 0) {
         container.innerHTML =
             '<div class="alert alert-success mb-0 border-0">' +
-            '<i class="fas fa-check-circle me-2"></i>No urgent needs currently matching your blood type in your city.' +
+            '<i class="fas fa-check-circle me-2"></i>' + escapeUrgentText(window.redhopeText('dashboard.needs.empty', 'No active needs matching your alert consent, blood type and location.', 'သင့်ခွင့်ပြုချက်၊ သွေးအမျိုးအစားနှင့် တည်နေရာ ကိုက်ညီသော လက်ရှိလိုအပ်ချက် မရှိပါ။')) +
             '</div>';
         return;
     }
@@ -125,14 +131,14 @@ function updateUrgentNeeds(data) {
                 '<div class="card urgent-card h-100 shadow-sm border-0 ' + urgencyBorderClass + '">' +
                     '<div class="urgent-header">' +
                         '<div>' +
-                            '<div class="urgent-hospital">' + need.hospitalName + '</div>' +
-                            '<div class="urgent-date">' + need.requestedAt + '</div>' +
+                            '<div class="urgent-hospital"><a href="/urgent-needs/' + encodeURIComponent(need.id) + '">' + escapeUrgentText(need.hospitalName) + '</a></div>' +
+                            '<div class="urgent-date">' + escapeUrgentText(need.requestedAt) + '</div>' +
                         '</div>' +
-                        '<span class="badge ' + (need.urgency === 'CRITICAL' ? 'urgency-critical' : 'urgency-high') + '">' + need.urgencyDisplayName + '</span>' +
+                        '<span class="badge ' + (need.urgency === 'CRITICAL' ? 'urgency-critical' : 'urgency-high') + '">' + escapeUrgentText(need.urgencyDisplayName) + '</span>' +
                     '</div>' +
                     '<div class="urgent-body">' +
-                        '<span class="urgent-type ' + (need.urgency === 'CRITICAL' ? 'red' : 'amber') + '">' + need.bloodTypeDisplayName + '</span>' +
-                        '<small class="text-muted">blood needed</small>' +
+                        '<span class="urgent-type ' + (need.urgency === 'CRITICAL' ? 'red' : 'amber') + '">' + escapeUrgentText(need.bloodTypeDisplayName) + '</span>' +
+                        '<small class="text-muted">' + escapeUrgentText(window.redhopeText("client.5eadfeeeed9d","blood needed","သွေးလိုအပ်သည်")) + '</small>' +
                     '</div>' +
                 '</div>' +
             '</div>';

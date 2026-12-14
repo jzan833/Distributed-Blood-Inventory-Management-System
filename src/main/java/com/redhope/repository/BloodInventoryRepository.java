@@ -13,6 +13,10 @@ import java.util.Optional;
 
 public interface BloodInventoryRepository extends JpaRepository<BloodInventory, Long> {
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT i FROM BloodInventory i WHERE i.hospital = :hospital AND i.bloodType = :bloodType")
+    Optional<BloodInventory> findLockedStock(@Param("hospital") Hospital hospital, @Param("bloodType") BloodType bloodType);
+
     Optional<BloodInventory> findByHospitalAndBloodType(Hospital hospital, BloodType bloodType);
 
     List<BloodInventory> findByHospitalOrderByBloodTypeAsc(Hospital hospital);
@@ -22,6 +26,8 @@ public interface BloodInventoryRepository extends JpaRepository<BloodInventory, 
     long countByHospitalAndUnitsAvailableLessThan(Hospital hospital, int threshold);
 
     @Modifying
-    @Query("UPDATE BloodInventory bi SET bi.unitsAvailable = bi.unitsAvailable + :delta WHERE bi.hospital = :hospital AND bi.bloodType = :bloodType")
+    @Query("UPDATE BloodInventory bi SET bi.unitsAvailable = bi.unitsAvailable + :delta, " +
+           "bi.lastUpdated = CURRENT_TIMESTAMP, bi.confirmedAt = NULL, bi.updatedAt = CURRENT_TIMESTAMP, bi.version = bi.version + 1 " +
+           "WHERE bi.hospital = :hospital AND bi.bloodType = :bloodType AND bi.unitsAvailable + :delta >= 0")
     int adjustStock(@Param("hospital") Hospital hospital, @Param("bloodType") BloodType bloodType, @Param("delta") int delta);
 }

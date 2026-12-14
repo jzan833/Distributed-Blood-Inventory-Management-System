@@ -1,0 +1,48 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="#{support.title}"></title>
+<th:block th:replace="~{fragments/ui :: head}"></th:block>
+<link rel="stylesheet" href="/css/support.css">
+</head>
+<body>
+<header th:replace="~{fragments/ui :: header}"></header>
+<main id="main-content" class="support">
+<a th:href="${#strings.replace(base,'/support','/dashboard')}" th:text="#{nav.dashboard}"></a>
+<h1><a th:href="${base}" th:text="#{support.title}"></a></h1>
+<p class="notice" data-i18n="support.notice" th:text="#{support.notice}"></p>
+<section th:if="${ticket == null}">
+<form th:unless="${staff}" method="post" th:action="@{${base}}">
+<label for="topic" th:text="#{support.topic}"></label>
+<select id="topic" name="choice" required>
+<option value=""></option>
+<option th:each="opt : ${topics}" th:value="${opt}" th:text="#{${'support.'+opt}}"></option>
+</select>
+<button th:text="#{support.new}"></button>
+</form>
+<p th:if="${#lists.isEmpty(tickets)}" th:text="#{ops.empty}"></p>
+<article th:each="item : ${tickets}">
+<a th:href="|${base}/${item.id}|"><strong th:text="|#${item.id} |"></strong><span th:text="#{${'support.'+item.topic}}"></span></a>
+<p th:text="${item.answered} ? #{support.answered} : #{support.waiting}"></p>
+<time th:text="${item.updated_at}"></time>
+</article>
+</section>
+<section th:if="${ticket != null}">
+<h2><span th:text="|#${ticket.id} |"></span><span th:text="#{${'support.'+ticket.topic}}"></span></h2>
+<article th:each="entry : ${messages}">
+<strong th:text="#{${'support.'+entry.action}}"></strong>
+<p th:if="${entry.response != null}" th:text="${entry.response}"></p>
+<time th:text="${entry.created_at}"></time>
+</article>
+<form method="post" th:action="@{${base + '/' + ticket.id}}">
+<label for="answer" th:text="#{support.answer}"></label>
+<textarea th:if="${staff}" id="answer" name="response" rows="5" maxlength="1500" required></textarea>
+<select th:unless="${staff}" id="answer" name="choice" required>
+<option th:each="opt : ${actions}" th:value="${opt}" th:text="#{${'support.'+opt}}"></option>
+</select>
+<button th:text="#{support.send}"></button>
+</form>
+</section>
+</main>
+</body></html>

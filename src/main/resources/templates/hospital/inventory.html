@@ -1,72 +1,16 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Inventory - RedHope</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <title data-i18n="legacy.07e43c6a98e2" th:text="#{legacy.07e43c6a98e2}">Manage Inventory - RedHope</title>
+    <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link href="/vendor/fontawesome/css/all.min.css" rel="stylesheet">
     <link href="/css/main.css" rel="stylesheet">
     <link href="/css/dashboard.css" rel="stylesheet">
-</head>
-<body class="hospital-page">
-
-    <div class="hospital-mobile-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
-
-    <nav class="hospital-sidebar" id="hospitalSidebar">
-        <div class="sidebar-brand">
-            <a href="/hospital/dashboard">
-                <i class="fas fa-heartbeat me-2"></i>RedHope
-            </a>
-        </div>
-        <div class="flex-grow-1 overflow-auto py-3">
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <a class="nav-link" href="/hospital/dashboard">
-                        <i class="fas fa-tachometer-alt"></i> Dashboard
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link active" href="/hospital/inventory">
-                        <i class="fas fa-boxes"></i> Manage Inventory
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/hospital/requests">
-                        <i class="fas fa-hand-holding-medical"></i> Blood Requests
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/hospital/donations">
-                        <i class="fas fa-tint"></i> Blood Donations
-                    </a>
-                </li>
-            </ul>
-        </div>
-        <div class="sidebar-footer">
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <form th:action="@{/logout}" method="post" class="d-inline w-100">
-                        <button type="submit" class="nav-link border-0 bg-transparent text-white w-100 text-start">
-                            <i class="fas fa-sign-out-alt me-2"></i> Logout
-                        </button>
-                    </form>
-                </li>
-            </ul>
-        </div>
-    </nav>
-
-    <div class="hospital-main-content">
-        <nav class="navbar navbar-dark bg-danger d-lg-none">
-            <div class="container-fluid">
-                <button class="btn btn-link text-white p-0" onclick="toggleSidebar()">
-                    <i class="fas fa-bars fa-lg"></i>
-                </button>
-                <span class="navbar-brand mb-0 h1 fw-bold">RedHope</span>
-                <span class="text-white small" th:text="${hospitalName}">Hospital</span>
-            </div>
-        </nav>
-
+<th:block th:replace="~{fragments/ui :: head}"></th:block></head>
+<body class="hospital-page"><header th:replace="~{fragments/ui :: header}"></header>
+    <main class="hospital-main-content">
         <div class="container-fluid dashboard-container py-4">
             <div class="container">
                 <div class="row mb-4 fade-in-up">
@@ -74,13 +18,12 @@
                         <div class="hospital-welcome-modern">
                             <div class="row align-items-center">
                                 <div class="col-md-8">
-                                    <h1 th:text="'Welcome, ' + ${adminName}">Welcome, Admin</h1>
+                                    <h1 ><span data-i18n="dashboard.welcome" th:text="#{dashboard.welcome}"></span>, <span th:text="${adminName}"></span></h1>
                                     <p th:text="${hospitalName}">Hospital Name</p>
                                 </div>
                                 <div class="col-md-4 text-md-end mt-3 mt-md-0">
                                     <span class="badge hospital-badge fs-6">
-                                        <i class="fas fa-hospital me-1"></i>Hospital Admin
-                                    </span>
+                                        <i class="fas fa-hospital me-1"></i><span data-i18n="legacy.eb20bded8f96" th:text="#{legacy.eb20bded8f96}">Hospital Admin</span></span>
                                 </div>
                             </div>
                             <div class="welcome-visual"></div>
@@ -92,7 +35,7 @@
                 <div class="row g-4 fade-in-up delay-2" th:if="${not #lists.isEmpty(inventory)}">
                     <div class="col-12">
                         <div class="section-header-modern">
-                            <h3><i class="fas fa-list-ul"></i>Detailed Inventory</h3>
+                            <h3><i class="fas fa-list-ul"></i><span data-i18n="legacy.46ba5785ad5f" th:text="#{legacy.46ba5785ad5f}">Detailed Inventory</span></h3>
                         </div>
                         <div class="table-container-modern">
                             <div class="card-body p-0">
@@ -100,19 +43,23 @@
                                     <table class="table mb-0" id="inventoryTable">
                                         <thead>
                                             <tr>
-                                                <th>Blood Type</th>
-                                                <th>Current Stock</th>
-                                                <th>Low Stock Threshold</th>
-                                                <th>Status</th>
-                                                <th style="width: 180px;">Stock Level</th>
-                                                <th style="width: 200px;">Quick Actions</th>
+                                                <th><span data-i18n="legacy.cb4c56c55201" th:text="#{legacy.cb4c56c55201}">Blood Type</span></th>
+                                                <th><span data-i18n="legacy.3385ffe67470" th:text="#{legacy.3385ffe67470}">Reserved</span></th>
+                                                <th><span data-i18n="legacy.e5239847d005" th:text="#{legacy.e5239847d005}">Confirmed at</span></th>
+                                                <th><span data-i18n="legacy.96c49fd28a33" th:text="#{legacy.96c49fd28a33}">Available Stock</span></th>
+                                                <th><span data-i18n="legacy.0d4495110ef9" th:text="#{legacy.0d4495110ef9}">Low Stock Threshold</span></th>
+                                                <th><span data-i18n="legacy.920e413c7d41" th:text="#{legacy.920e413c7d41}">Status</span></th>
+                                                <th style="width: 180px;"><span data-i18n="legacy.d1fe0a132ce2" th:text="#{legacy.d1fe0a132ce2}">Stock Level</span></th>
+                                                <th style="width: 200px;"><span data-i18n="legacy.2cc2b6f7f200" th:text="#{legacy.2cc2b6f7f200}">Quick Actions</span></th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr th:each="item, iter : ${inventory}">
+                                            <tr th:each="item, iter : ${inventory}" th:attr="data-version=${item.version}">
                                                 <td>
                                                     <span class="fw-semibold" th:text="${item.bloodType.displayName}">A+</span>
                                                 </td>
+                                                <td th:text="${item.unitsReserved}">0</td>
+                                                <td class="confirmed-at" th:text="${item.confirmedAt == null ? 'Hospital confirmation needed' : item.confirmedAt}">Hospital confirmation needed</td>
                                                 <td>
                                                     <div class="inventory-controls">
                                                         <button type="button" onclick="adjustStock(this, -1)">
@@ -168,8 +115,7 @@
                                                     <button type="button" class="btn-modern btn-primary-modern"
                                                             th:attr="data-blood-type=${item.bloodType.name()}"
                                                             onclick="saveStock(this)">
-                                                        <i class="fas fa-save me-1"></i>Save
-                                                    </button>
+                                                        <i class="fas fa-save me-1"></i><span data-i18n="legacy.1509f561f241" th:text="#{legacy.1509f561f241}">Save</span></button>
                                                 </td>
                                             </tr>
                                         </tbody>
@@ -178,9 +124,7 @@
                             </div>
                         </div>
                         <p class="text-muted small mt-2 mb-0">
-                            <i class="fas fa-info-circle me-1"></i>
-                            Use the + / - buttons to adjust stock, then click Save.
-                        </p>
+                            <i class="fas fa-info-circle me-1"></i><span data-i18n="legacy.b71617259174" th:text="#{legacy.b71617259174}">Use the + / - buttons to adjust stock, then click Save.</span></p>
                     </div>
                 </div>
 
@@ -190,19 +134,16 @@
 
         <footer class="hospital-footer">
             <div class="container text-center">
-                <p class="mb-0">&copy; 2026 RedHope. All rights reserved.</p>
+                <p class="mb-0">&copy;<span data-i18n="legacy.2b1e2b6a8fb5" th:text="#{legacy.2b1e2b6a8fb5}">2026 RedHope. All rights reserved.</span></p>
             </div>
         </footer>
-    </div>
+    </main>
 
     <input type="hidden" id="csrfToken" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script>
-        function toggleSidebar() {
-            document.getElementById('hospitalSidebar').classList.toggle('show');
-            document.getElementById('sidebarOverlay').classList.toggle('show');
-        }
+
 
         function getCsrfToken() {
             return document.getElementById('csrfToken').value;
@@ -231,10 +172,15 @@
             const bloodType = stockInput.id.replace('stock-', '');
             const unitsAvailable = parseInt(stockInput.value) || 0;
             const lowStockThreshold = parseInt(thresholdInput.value) || 0;
+            const reason = window.prompt(window.redhopeText("client.e418c971ff6c","Reason for this stock adjustment:","ဤလက်ကျန်ပြင်ဆင်မှု အကြောင်းရင်း:"));
+            if (reason === null) return;
+            if (!reason.trim() || reason.trim().length > 500) { showToast(window.redhopeText("client.ff7db7d5cfaa","Enter a reason (up to 500 characters).","အကြောင်းရင်း ဖြည့်ပါ (စာလုံးရေ ၅၀၀ အထိ)။"), 'danger'); return; }
 
             const formData = new URLSearchParams();
             formData.append('bloodType', bloodType);
             formData.append('unitsAvailable', unitsAvailable);
+            formData.append('version', row.dataset.version);
+            formData.append('reason', reason.trim());
             formData.append('lowStockThreshold', lowStockThreshold);
 
             try {
@@ -249,14 +195,16 @@
 
                 const result = await response.json();
                 if (result.success) {
+                    row.dataset.version = result.version;
+                    row.querySelector('.confirmed-at').textContent = result.confirmedAt;
                     updateRowUI(bloodType, result.unitsAvailable, result.lowStockThreshold, result.lastUpdated);
-                    showToast('Stock updated successfully', 'success');
+                    showToast(window.redhopeText("client.447dd863f03b","Stock updated successfully","လက်ကျန် ပြင်ဆင်ပြီးပါပြီ"), 'success');
                 } else {
-                    showToast('Failed to update stock', 'danger');
+                    showToast(result.message || window.redhopeText("client.2fcd7a51857c","Failed to update stock. Reload the page and try again.","လက်ကျန်ပြင်၍ မရပါ။ စာမျက်နှာ ပြန်ဖွင့်ပြီး ထပ်ကြိုးစားပါ။"), 'danger');
                 }
             } catch (error) {
-                console.error('Error updating stock:', error);
-                showToast('Error updating stock', 'danger');
+                console.error(window.redhopeText("client.67b4db29d412","Error updating stock:","လက်ကျန်ပြင်ဆင်မှု မအောင်မြင်ပါ:"), error);
+                showToast(window.redhopeText("client.5e92361aa884","Error updating stock","လက်ကျန်ပြင်ဆင်မှု မအောင်မြင်ပါ"), 'danger');
             }
         }
 
@@ -284,14 +232,15 @@
 
                 const result = await response.json();
                 if (result.success) {
-                    updateRowUI(bloodType, unitsAvailable, result.lowStockThreshold, result.lastUpdated);
-                    showToast('Threshold updated successfully', 'success');
+                    row.dataset.version = result.version;
+                    updateRowUI(bloodType, result.unitsAvailable, result.lowStockThreshold, result.lastUpdated);
+                    showToast(window.redhopeText("client.7b851dd048ed","Threshold updated successfully","သတ်မှတ်ချက် ပြင်ဆင်ပြီးပါပြီ"), 'success');
                 } else {
-                    showToast('Failed to update threshold', 'danger');
+                    showToast(result.message || window.redhopeText("client.2010c92b1f11","Failed to update threshold","သတ်မှတ်ချက် ပြင်၍ မရပါ"), 'danger');
                 }
             } catch (error) {
-                console.error('Error updating threshold:', error);
-                showToast('Error updating threshold', 'danger');
+                console.error(window.redhopeText("client.da76329d25ad","Error updating threshold:","သတ်မှတ်ချက် ပြင်ဆင်မှု မအောင်မြင်ပါ:"), error);
+                showToast(window.redhopeText("client.6f435668e00a","Error updating threshold","သတ်မှတ်ချက် ပြင်ဆင်မှု မအောင်မြင်ပါ"), 'danger');
             }
         }
 
@@ -303,7 +252,7 @@
             let statusClass, statusText, progressClass;
             if (unitsAvailable === 0) {
                 statusClass = 'status-critical';
-                statusText = 'Critical';
+                statusText = window.redhopeText("urgency.CRITICAL","Critical","အလွန်အရေးကြီး");
                 progressClass = 'bg-danger';
             } else if (unitsAvailable < lowStockThreshold) {
                 statusClass = 'status-low';
@@ -311,7 +260,7 @@
                 progressClass = 'bg-warning';
             } else {
                 statusClass = 'status-ok';
-                statusText = 'In Stock';
+                statusText = window.redhopeText("client.64254d0b795c","In Stock","လက်ကျန်ရှိ");
                 progressClass = 'bg-success';
             }
 
@@ -332,7 +281,6 @@
                 <div id="${toastId}" class="toast align-items-center text-bg-${type} border-0" role="alert" aria-live="assertive" aria-atomic="true">
                     <div class="d-flex">
                         <div class="toast-body">
-                            ${message}
                         </div>
                         <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
                     </div>
@@ -340,6 +288,7 @@
             `;
             container.insertAdjacentHTML('beforeend', toastHtml);
             const toastElement = document.getElementById(toastId);
+            toastElement.querySelector('.toast-body').textContent = message;
             const toast = new bootstrap.Toast(toastElement, { delay: 3000 });
             toast.show();
             toastElement.addEventListener('hidden.bs.toast', function () {

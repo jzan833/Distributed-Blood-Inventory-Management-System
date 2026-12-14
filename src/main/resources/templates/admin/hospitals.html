@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hospital Management - RedHope</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <title data-i18n="legacy.d71878c64f29" th:text="#{legacy.d71878c64f29}">Hospital Management - RedHope</title>
+    <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link href="/vendor/fontawesome/css/all.min.css" rel="stylesheet">
     <link href="/css/main.css" rel="stylesheet">
     <link href="/css/dashboard.css" rel="stylesheet">
     <style>
@@ -136,67 +136,15 @@
             }
         }
     </style>
-</head>
-<body class="bg-light">
-
-    <div class="admin-mobile-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
-
-    <nav class="admin-sidebar" id="adminSidebar">
-        <div class="sidebar-brand">
-            <a href="/">
-                <i class="fas fa-heartbeat me-2"></i>RedHope
-            </a>
-        </div>
-        <div class="flex-grow-1 overflow-auto py-3">
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <a class="nav-link" href="/admin/dashboard">
-                        <i class="fas fa-tachometer-alt"></i> Dashboard
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link active" href="/admin/hospitals">
-                        <i class="fas fa-hospital"></i> Manage Hospitals
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/admin/users">
-                        <i class="fas fa-users"></i> Manage Users
-                    </a>
-                </li>
-            </ul>
-        </div>
-        <div class="sidebar-footer">
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <form th:action="@{/logout}" method="post" class="d-inline w-100">
-                        <button type="submit" class="nav-link border-0 bg-transparent text-white w-100 text-start">
-                            <i class="fas fa-sign-out-alt me-2"></i> Logout
-                        </button>
-                    </form>
-                </li>
-            </ul>
-        </div>
-    </nav>
-
-    <div class="admin-main-content">
-        <nav class="navbar navbar-dark bg-danger d-lg-none">
-            <div class="container-fluid">
-                <button class="btn btn-link text-white p-0" onclick="toggleSidebar()">
-                    <i class="fas fa-bars fa-lg"></i>
-                </button>
-                <span class="navbar-brand mb-0 h1 fw-bold">RedHope</span>
-                <span class="text-white small" th:text="${adminName}">Admin</span>
-            </div>
-        </nav>
-
+<th:block th:replace="~{fragments/ui :: head}"></th:block></head>
+<body class="bg-light"><header th:replace="~{fragments/ui :: header}"></header>
+    <main class="admin-main-content">
         <div class="container-fluid dashboard-container py-4">
             <div class="container">
                 <div class="row">
                     <div class="col-12">
                         <h1 class="mb-4 text-secondary">
-                            <i class="fas fa-hospital me-2"></i>Hospital Management
-                        </h1>
+                            <i class="fas fa-hospital me-2"></i><span data-i18n="legacy.d71878c64f29" th:text="#{legacy.d71878c64f29}">Hospital Management</span></h1>
                     </div>
                 </div>
 
@@ -217,27 +165,26 @@
                             <div class="card-body">
                                 <form method="get" action="/admin/hospitals" class="row g-3 align-items-end">
                                     <div class="col-md-4">
-                                        <label for="city" class="form-label">Search by City</label>
+                                        <label for="city" class="form-label"><span data-i18n="legacy.837780f525d9" th:text="#{legacy.837780f525d9}">Search by City</span></label>
                                         <input type="text" class="form-control" id="city" name="city" placeholder="Enter city name..."
                                                th:value="${currentCityFilter}">
                                     </div>
                                     <div class="col-md-3">
-                                        <label for="status" class="form-label">Status</label>
+                                        <label for="status" class="form-label"><span data-i18n="legacy.920e413c7d41" th:text="#{legacy.920e413c7d41}">Status</span></label>
                                         <select class="form-select" id="status" name="status">
-                                            <option value="">All Statuses</option>
+                                            <option value="" data-i18n="legacy.05f567125eb0" th:text="#{legacy.05f567125eb0}">All Statuses</option>
                                             <option th:each="s : ${hospitalStatuses}" th:value="${s.name()}" th:text="${s.name()}"
                                                     th:selected="${currentStatusFilter == s.name()}">ACTIVE</option>
                                         </select>
                                     </div>
                                     <div class="col-md-2">
                                         <button type="submit" class="btn btn-primary w-100">
-                                            <i class="fas fa-search me-1"></i>Filter
-                                        </button>
+                                            <i class="fas fa-search me-1"></i><span data-i18n="legacy.638e249f4a15" th:text="#{legacy.638e249f4a15}">Filter</span></button>
                                     </div>
                                     <div class="col-md-3 text-md-end">
+                                        <a class="btn btn-outline-primary" href="/admin/directory"><span data-i18n="legacy.2b6c036f1f52" th:text="#{legacy.2b6c036f1f52}">Public directory</span></a>
                                         <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addHospitalModal">
-                                            <i class="fas fa-plus me-1"></i>Add Hospital
-                                        </button>
+                                            <i class="fas fa-plus me-1"></i><span data-i18n="legacy.d84a9105ab09" th:text="#{legacy.d84a9105ab09}">Add Hospital</span></button>
                                     </div>
                                 </form>
                             </div>
@@ -254,30 +201,32 @@
                                         <thead>
                                             <tr>
                                                 <th>ID</th>
-                                                <th>Name</th>
-                                                <th>City</th>
-                                                <th>Contact Email</th>
-                                                <th>Phone</th>
-                                                <th>Status</th>
-                                                <th>Hospital Admin</th>
-                                                <th>Created</th>
-                                                <th>Actions</th>
+                                                <th><span data-i18n="legacy.dcd1d5223f73" th:text="#{legacy.dcd1d5223f73}">Name</span></th>
+                                                <th><span data-i18n="legacy.fc33f73246f4" th:text="#{legacy.fc33f73246f4}">City</span></th>
+                                                <th><span data-i18n="legacy.ea6e552ccfe5" th:text="#{legacy.ea6e552ccfe5}">Contact Email</span></th>
+                                                <th><span data-i18n="legacy.63dceb8800b2" th:text="#{legacy.63dceb8800b2}">Phone</span></th>
+                                                <th><span data-i18n="legacy.920e413c7d41" th:text="#{legacy.920e413c7d41}">Status</span></th>
+                                                <th><span data-i18n="legacy.eb20bded8f96" th:text="#{legacy.eb20bded8f96}">Hospital Admin</span></th>
+                                                <th><span data-i18n="legacy.d70b9e24bca2" th:text="#{legacy.d70b9e24bca2}">Created</span></th>
+                                                <th><span data-i18n="legacy.ff8059dc6752" th:text="#{legacy.ff8059dc6752}">Actions</span></th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <tr th:each="hospital : ${hospitals}">
                                                 <td th:text="${hospital.id}">#1</td>
                                                 <td>
-                                                    <div class="fw-semibold" th:text="${hospital.name}">Hospital Name</div>
+                                                    <div class="fw-semibold" th:data-hospital-en="${hospital.name}" th:data-hospital-my="${(hospitalLabels?.get('name:' + hospital.name) ?: hospital.name)}" th:text="${#locale.language == 'my' ? (hospitalLabels?.get('name:' + hospital.name) ?: hospital.name) : hospital.name}">Hospital Name</div>
+                                                    <a th:href="@{/admin/hospitals/{id}/location(id=${hospital.id})}"><span data-i18n="legacy.df5834ae6e4d" th:text="#{legacy.df5834ae6e4d}">Checked region/township</span></a>
                                                     <small class="text-muted" th:text="${#strings.length(hospital.address) > 40 ? #strings.substring(hospital.address, 0, 40) + '...' : hospital.address}">Address</small>
                                                 </td>
-                                                <td th:text="${hospital.city}">City</td>
+                                                <td th:data-hospital-en="${hospital.city}" th:data-hospital-my="${(hospitalLabels?.get('city:' + hospital.city) ?: hospital.city)}" th:text="${#locale.language == 'my' ? (hospitalLabels?.get('city:' + hospital.city) ?: hospital.city) : hospital.city}">City</td>
                                                 <td th:text="${hospital.contactEmail}">email@hospital.com</td>
                                                 <td th:text="${hospital.contactPhone}">+880-1711-000001</td>
                                                 <td>
                                                     <span class="badge" th:switch="${hospital.status}">
-                                                        <span th:case="ACTIVE" class="bg-success" th:text="${hospital.status.name()}">ACTIVE</span>
-                                                        <span th:case="SUSPENDED" class="bg-danger" th:text="${hospital.status.name()}">SUSPENDED</span>
+                                                        <span th:case="PENDING" class="bg-warning" data-i18n="status.PENDING" th:text="#{status.PENDING}"></span>
+                                                        <span th:case="ACTIVE" class="bg-success" th:data-i18n="${'status.'+hospital.status.name()}" th:text="#{${'status.'+hospital.status.name()}}">ACTIVE</span>
+                                                        <span th:case="SUSPENDED" class="bg-danger" th:data-i18n="${'status.'+hospital.status.name()}" th:text="#{${'status.'+hospital.status.name()}}">SUSPENDED</span>
                                                     </span>
                                                 </td>
                                                 <td th:text="${adminNames[hospital.id]}">Unassigned</td>
@@ -290,7 +239,15 @@
                                                         <button type="button" class="btn btn-warning btn-sm action-btn" data-bs-toggle="modal" data-bs-target="#editHospitalModal" th:attr="data-hospital-id=${hospital.id}, data-hospital-name=${hospital.name}, data-hospital-city=${hospital.city}, data-hospital-address=${hospital.address}, data-hospital-email=${hospital.contactEmail}, data-hospital-phone=${hospital.contactPhone}">
                                                             <i class="fas fa-edit"></i>
                                                         </button>
-                                                        <form th:action="@{'/admin/hospitals/' + ${hospital.id} + '/suspend'}" method="post" class="d-inline" th:onsubmit="return confirm('Are you sure you want to ' + (${hospital.status} == T(com.redhope.enums.HospitalStatus).ACTIVE ? 'suspend' : 'activate') + ' this hospital?');">
+                                                        <details th:if="${hospital.status.name() == 'PENDING'}">
+<summary data-i18n="ops.connect" th:text="#{ops.connect}"></summary>
+<form method="post" th:action="@{/admin/hospitals/{id}/connect(id=${hospital.id})}">
+<label><span data-i18n="ops.email" th:text="#{ops.email}"></span><input type="email" name="email" required maxlength="255"></label>
+<label><span data-i18n="ops.reference" th:text="#{ops.reference}"></span><input name="reference" required maxlength="200"></label>
+<button class="btn btn-primary" data-i18n="ops.connect" th:text="#{ops.connect}"></button>
+</form></details>
+                                                        <form th:unless="${hospital.status.name() == 'PENDING'}" th:action="@{'/admin/hospitals/' + ${hospital.id} + '/suspend'}" method="post" class="d-inline" th:onsubmit="return confirm('Are you sure you want to ' + (${hospital.status} == T(com.redhope.enums.HospitalStatus).ACTIVE ? 'suspend' : 'activate') + ' this hospital?');">
+<label><span th:text="#{ops.reason}"></span><input class="form-control" name="reason" required maxlength="300"></label>
                                                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                                                             <button type="submit" class="btn btn-sm action-btn" th:classappend="${hospital.status == T(com.redhope.enums.HospitalStatus).ACTIVE ? 'btn-outline-danger' : 'btn-outline-success'}">
                                                                 <i th:class="${hospital.status == T(com.redhope.enums.HospitalStatus).ACTIVE ? 'fas fa-ban' : 'fas fa-check'}"></i>
@@ -312,7 +269,7 @@
                         <div class="card shadow-sm">
                             <div class="card-body text-center py-5">
                                 <i class="fas fa-hospital fa-3x text-muted mb-3"></i>
-                                <h5 class="text-secondary">No Hospitals Found</h5>
+                                <h5 class="text-secondary"><span data-i18n="legacy.c1532cac9d8a" th:text="#{legacy.c1532cac9d8a}">No Hospitals Found</span></h5>
                                 <p class="text-muted mb-0" th:text="${currentCityFilter != '' or currentStatusFilter != '' ? 'Try adjusting your search filters.' : 'There are no registered hospitals yet. Click the button above to add one.'}">No hospitals found.</p>
                             </div>
                         </div>
@@ -323,10 +280,10 @@
 
         <footer class="bg-dark text-white py-4 mt-auto">
             <div class="container text-center">
-                <p class="mb-0">&copy; 2024 RedHope. All rights reserved.</p>
+                <p class="mb-0">&copy;<span data-i18n="legacy.62c17d9a4fd7" th:text="#{legacy.62c17d9a4fd7}">2024 RedHope. All rights reserved.</span></p>
             </div>
         </footer>
-    </div>
+    </main>
 
     <input type="hidden" id="csrfToken" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
 
@@ -335,8 +292,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="addHospitalModalLabel">
-                        <i class="fas fa-plus-circle text-success me-2"></i>Add New Hospital
-                    </h5>
+                        <i class="fas fa-plus-circle text-success me-2"></i><span data-i18n="legacy.8161b31c7f40" th:text="#{legacy.8161b31c7f40}">Add New Hospital</span></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -344,45 +300,88 @@
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label for="addName" class="form-label">Hospital Name <span class="text-danger">*</span></label>
+                                <label for="addName" class="form-label"><span data-i18n="legacy.03218237d55e" th:text="#{legacy.03218237d55e}">Hospital Name</span><span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="addName" name="name" required>
                             </div>
                             <div class="col-md-6">
-                                <label for="addCity" class="form-label">City <span class="text-danger">*</span></label>
+                                <label for="addCity" class="form-label"><span data-i18n="legacy.fc33f73246f4" th:text="#{legacy.fc33f73246f4}">City</span><span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="addCity" name="city" required>
                             </div>
                             <div class="col-12">
-                                <label for="addAddress" class="form-label">Address <span class="text-danger">*</span></label>
+                                <label for="addAddress" class="form-label"><span data-i18n="legacy.56ef8f20955f" th:text="#{legacy.56ef8f20955f}">Address</span><span class="text-danger">*</span></label>
                                 <textarea class="form-control" id="addAddress" name="address" rows="2" required></textarea>
                             </div>
                             <div class="col-md-6">
-                                <label for="addContactEmail" class="form-label">Contact Email <span class="text-danger">*</span></label>
+                                <label for="addContactEmail" class="form-label"><span data-i18n="legacy.ea6e552ccfe5" th:text="#{legacy.ea6e552ccfe5}">Contact Email</span><span class="text-danger">*</span></label>
                                 <input type="email" class="form-control" id="addContactEmail" name="contactEmail" required>
                             </div>
                             <div class="col-md-6">
-                                <label for="addContactPhone" class="form-label">Contact Phone <span class="text-danger">*</span></label>
+                                <label for="addContactPhone" class="form-label"><span data-i18n="legacy.9c20f85d3f04" th:text="#{legacy.9c20f85d3f04}">Contact Phone</span><span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="addContactPhone" name="contactPhone" required>
                             </div>
+                            <div class="col-12">
+                                <label for="hospitalPhoto" data-i18n="hospital.photo" th:text="#{hospital.photo}"></label>
+                                <input type="file" class="form-control" id="hospitalPhoto" accept="image/jpeg,image/png,image/webp">
+                                <input type="hidden" name="photoData">
+                                <img id="photoPreview" alt="" width="200" class="mt-2" hidden>
+                                <p role="alert" id="photoError" hidden data-i18n="hospital.photoError" th:text="#{hospital.photoError}"></p>
+                            </div>
+                            <div class="col-12">
+                                <label><input type="checkbox" name="publish" value="true">
+                                    <span data-i18n="hospital.publish" th:text="#{hospital.publish}"></span>
+                                </label>
+                            </div>
+                            <div class="col-md-6" data-public-field hidden>
+                                <label for="nameMy" data-i18n="hospital.nameMy" th:text="#{hospital.nameMy}"></label>
+                                <input id="nameMy" name="nameMy" maxlength="255" class="form-control">
+                            </div>
+                            <div class="col-md-6" data-public-field hidden>
+                                <label for="cityMy" data-i18n="hospital.cityMy" th:text="#{hospital.cityMy}"></label>
+                                <input id="cityMy" name="cityMy" maxlength="100" class="form-control">
+                            </div>
+                            <div class="col-md-6" data-public-field hidden>
+                                <label for="region" data-i18n="hospital.region" th:text="#{hospital.region}"></label>
+                                <input id="region" name="region" maxlength="100" class="form-control">
+                            </div>
+                            <div class="col-md-6" data-public-field hidden>
+                                <label for="regionMy" data-i18n="hospital.regionMy" th:text="#{hospital.regionMy}"></label>
+                                <input id="regionMy" name="regionMy" maxlength="100" class="form-control">
+                            </div>
+                            <div class="col-md-6" data-public-field hidden>
+                                <label for="township" data-i18n="hospital.township" th:text="#{hospital.township}"></label>
+                                <input id="township" name="township" maxlength="100" class="form-control">
+                            </div>
+                            <div class="col-md-6" data-public-field hidden>
+                                <label for="townshipMy" data-i18n="hospital.townshipMy" th:text="#{hospital.townshipMy}"></label>
+                                <input id="townshipMy" name="townshipMy" maxlength="100" class="form-control">
+                            </div>
+                            <div class="col-md-6" data-public-field hidden>
+                                <label for="addressMy" data-i18n="hospital.addressMy" th:text="#{hospital.addressMy}"></label>
+                                <input id="addressMy" name="addressMy" maxlength="500" class="form-control">
+                            </div>
                             <hr class="my-3"/>
-                            <h6 class="text-primary"><i class="fas fa-user-shield me-2"></i>Hospital Admin Account (Optional)</h6>
+                            <h6 class="text-primary"><i class="fas fa-user-shield me-2"></i><span data-i18n="legacy.7c0f75daebd6" th:text="#{legacy.7c0f75daebd6}">Hospital Admin Account (Optional)</span></h6>
                             <div class="col-md-6">
-                                <label for="addAdminUsername" class="form-label">Admin Username</label>
+                                <label for="addAdminUsername" class="form-label"><span data-i18n="legacy.ecef2e758186" th:text="#{legacy.ecef2e758186}">Admin Username</span></label>
                                 <input type="text" class="form-control" id="addAdminUsername" name="adminUsername" placeholder="Hospital Admin">
                             </div>
                             <div class="col-md-6">
-                                <label for="addAdminEmail" class="form-label">Admin Email</label>
-                                <input type="email" class="form-control" id="addAdminEmail" name="adminEmail" placeholder="admin@hospital.com">
+                                <label for="addAdminEmail" class="form-label"><span data-i18n="legacy.7a6c4da06ed9" th:text="#{legacy.7a6c4da06ed9}">Admin Email</span></label>
+                                <input type="email" class="form-control" id="addAdminEmail" name="adminEmail" placeholder="admin@hospital.com" required>
                             </div>
-                            <div class="col-md-6">
-                                <label for="addTempPassword" class="form-label">Temporary Password</label>
-                                <input type="text" class="form-control" id="addTempPassword" name="tempPassword" placeholder="Default: admin123">
-                            </div>
+                            <p><span data-i18n="legacy.dcc748fe95f8" th:text="#{legacy.dcc748fe95f8}">The admin will receive a password setup link by email.</span></p>
                         </div>
+                        <section class="ops-preview" aria-live="polite">
+                            <h3 data-i18n="ops.preview" th:text="#{ops.preview}"></h3>
+                            <article lang="en"><h4></h4><address></address></article>
+                            <article lang="my"><h4></h4><address></address></article>
+                            <a data-call hidden></a>
+                            <a data-map hidden target="_blank" rel="noopener noreferrer" data-i18n="client.be176b0015c4" th:text="#{client.be176b0015c4}"></a>
+                        </section>
                         <div class="modal-footer mt-3">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-i18n="legacy.19766ed6ccb2" th:text="#{legacy.19766ed6ccb2}">Cancel</button>
                             <button type="submit" class="btn btn-success">
-                                <i class="fas fa-plus me-1"></i>Register Hospital
-                            </button>
+                                <i class="fas fa-plus me-1"></i><span data-i18n="legacy.8e3b516ff48f" th:text="#{legacy.8e3b516ff48f}">Register Hospital</span></button>
                         </div>
                     </form>
                 </div>
@@ -395,40 +394,51 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="editHospitalModalLabel">
-                        <i class="fas fa-edit text-warning me-2"></i>Edit Hospital
-                    </h5>
+                        <i class="fas fa-edit text-warning me-2"></i><span data-i18n="legacy.5d91c2d81355" th:text="#{legacy.5d91c2d81355}">Edit Hospital</span></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <form id="editHospitalForm" method="post">
+<label><span th:text="#{ops.reason}"></span><input class="form-control" name="reason" required maxlength="300"></label>
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label for="editName" class="form-label">Hospital Name <span class="text-danger">*</span></label>
+                                <label for="editName" class="form-label"><span data-i18n="legacy.03218237d55e" th:text="#{legacy.03218237d55e}">Hospital Name</span><span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="editName" name="name" required>
                             </div>
                             <div class="col-md-6">
-                                <label for="editCity" class="form-label">City <span class="text-danger">*</span></label>
+                                <label for="editCity" class="form-label"><span data-i18n="legacy.fc33f73246f4" th:text="#{legacy.fc33f73246f4}">City</span><span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="editCity" name="city" required>
                             </div>
                             <div class="col-12">
-                                <label for="editAddress" class="form-label">Address <span class="text-danger">*</span></label>
+                                <label for="editAddress" class="form-label"><span data-i18n="legacy.56ef8f20955f" th:text="#{legacy.56ef8f20955f}">Address</span><span class="text-danger">*</span></label>
                                 <textarea class="form-control" id="editAddress" name="address" rows="2" required></textarea>
                             </div>
                             <div class="col-md-6">
-                                <label for="editContactEmail" class="form-label">Contact Email <span class="text-danger">*</span></label>
+                                <label for="editContactEmail" class="form-label"><span data-i18n="legacy.ea6e552ccfe5" th:text="#{legacy.ea6e552ccfe5}">Contact Email</span><span class="text-danger">*</span></label>
                                 <input type="email" class="form-control" id="editContactEmail" name="contactEmail" required>
                             </div>
                             <div class="col-md-6">
-                                <label for="editContactPhone" class="form-label">Contact Phone <span class="text-danger">*</span></label>
+                                <label for="editContactPhone" class="form-label"><span data-i18n="legacy.9c20f85d3f04" th:text="#{legacy.9c20f85d3f04}">Contact Phone</span><span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="editContactPhone" name="contactPhone" required>
                             </div>
                         </div>
+                        <label for="editPhoto" data-i18n="hospital.photo" th:text="#{hospital.photo}"></label>
+                        <input type="file" class="form-control" id="editPhoto" accept="image/jpeg,image/png,image/webp">
+                        <input type="hidden" name="photoData">
+                        <img id="editPreview" alt="" width="200" hidden>
+                        <p role="alert" id="editError" hidden data-i18n="hospital.photoError" th:text="#{hospital.photoError}"></p>
+                        <section class="ops-preview" aria-live="polite">
+                            <h3 data-i18n="ops.preview" th:text="#{ops.preview}"></h3>
+                            <article lang="en"><h4></h4><address></address></article>
+                            <article lang="my"><h4></h4><address></address></article>
+                            <a data-call hidden></a>
+                            <a data-map hidden target="_blank" rel="noopener noreferrer" data-i18n="client.be176b0015c4" th:text="#{client.be176b0015c4}"></a>
+                        </section>
                         <div class="modal-footer mt-3">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-i18n="legacy.19766ed6ccb2" th:text="#{legacy.19766ed6ccb2}">Cancel</button>
                             <button type="submit" class="btn btn-warning">
-                                <i class="fas fa-save me-1"></i>Update Hospital
-                            </button>
+                                <i class="fas fa-save me-1"></i><span data-i18n="legacy.aedcc80eea5c" th:text="#{legacy.aedcc80eea5c}">Update Hospital</span></button>
                         </div>
                     </form>
                 </div>
@@ -441,45 +451,41 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="viewDetailsModalLabel">
-                        <i class="fas fa-info-circle text-info me-2"></i>Hospital Details
-                    </h5>
+                        <i class="fas fa-info-circle text-info me-2"></i><span data-i18n="legacy.b726b1557b99" th:text="#{legacy.b726b1557b99}">Hospital Details</span></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <dl class="row mb-0">
-                        <dt class="col-sm-4">Name</dt>
+                        <dt class="col-sm-4"><span data-i18n="legacy.dcd1d5223f73" th:text="#{legacy.dcd1d5223f73}">Name</span></dt>
                         <dd class="col-sm-8" id="detailName"></dd>
-                        <dt class="col-sm-4">City</dt>
+                        <dt class="col-sm-4"><span data-i18n="legacy.fc33f73246f4" th:text="#{legacy.fc33f73246f4}">City</span></dt>
                         <dd class="col-sm-8" id="detailCity"></dd>
-                        <dt class="col-sm-4">Address</dt>
+                        <dt class="col-sm-4"><span data-i18n="legacy.56ef8f20955f" th:text="#{legacy.56ef8f20955f}">Address</span></dt>
                         <dd class="col-sm-8" id="detailAddress"></dd>
-                        <dt class="col-sm-4">Contact Email</dt>
+                        <dt class="col-sm-4"><span data-i18n="legacy.ea6e552ccfe5" th:text="#{legacy.ea6e552ccfe5}">Contact Email</span></dt>
                         <dd class="col-sm-8" id="detailEmail"></dd>
-                        <dt class="col-sm-4">Contact Phone</dt>
+                        <dt class="col-sm-4"><span data-i18n="legacy.9c20f85d3f04" th:text="#{legacy.9c20f85d3f04}">Contact Phone</span></dt>
                         <dd class="col-sm-8" id="detailPhone"></dd>
-                        <dt class="col-sm-4">Status</dt>
+                        <dt class="col-sm-4"><span data-i18n="legacy.920e413c7d41" th:text="#{legacy.920e413c7d41}">Status</span></dt>
                         <dd class="col-sm-8" id="detailStatus"></dd>
-                        <dt class="col-sm-4">Hospital Admin</dt>
+                        <dt class="col-sm-4"><span data-i18n="legacy.eb20bded8f96" th:text="#{legacy.eb20bded8f96}">Hospital Admin</span></dt>
                         <dd class="col-sm-8" id="detailAdmin"></dd>
-                        <dt class="col-sm-4">Hospital Admin Email</dt>
+                        <dt class="col-sm-4"><span data-i18n="legacy.d4b7c3e39006" th:text="#{legacy.d4b7c3e39006}">Hospital Admin Email</span></dt>
                         <dd class="col-sm-8" id="detailAdminEmail"></dd>
-                        <dt class="col-sm-4">Created</dt>
+                        <dt class="col-sm-4"><span data-i18n="legacy.d70b9e24bca2" th:text="#{legacy.d70b9e24bca2}">Created</span></dt>
                         <dd class="col-sm-8" id="detailCreated"></dd>
                     </dl>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-i18n="legacy.7d9eb7acb13e" th:text="#{legacy.7d9eb7acb13e}">Close</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script>
-        function toggleSidebar() {
-            document.getElementById('adminSidebar').classList.toggle('show');
-            document.getElementById('sidebarOverlay').classList.toggle('show');
-        }
+
 
         const editHospitalModal = document.getElementById('editHospitalModal');
         editHospitalModal.addEventListener('show.bs.modal', function (event) {
@@ -507,5 +513,6 @@
             document.getElementById('detailCreated').textContent = button.getAttribute('data-hospital-created');
         });
     </script>
+<script src="/js/hospital-photo.js"></script>
 </body>
 </html>

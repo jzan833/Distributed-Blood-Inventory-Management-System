@@ -17,6 +17,16 @@ import com.redhope.enums.Urgency;
 
 public interface BloodRequestRepository extends JpaRepository<BloodRequest, Long> {
 
+    @Query("SELECT r.hospital.id FROM BloodRequest r WHERE r.id = :id")
+    java.util.Optional<Long> findHospitalId(@Param("id") Long id);
+
+    @Query("SELECT r FROM BloodRequest r JOIN FETCH r.hospital JOIN FETCH r.requester WHERE r.id = :id")
+    java.util.Optional<BloodRequest> findDetailedById(@Param("id") Long id);
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT r FROM BloodRequest r WHERE r.id = :id")
+    java.util.Optional<BloodRequest> findLockedById(@Param("id") Long id);
+
     List<BloodRequest> findByRequesterOrderByRequestedAtDesc(User requester);
 
     Page<BloodRequest> findByRequesterOrderByRequestedAtDesc(User requester, Pageable pageable);

@@ -1,0 +1,8 @@
+.support { max-width: 46rem; margin: 2rem auto; padding: 1rem; line-height: 1.7; }
+.support a { color: #9d1834; }
+.support .notice { border-left: 4px solid #bc2445; padding: 1rem; background: #fff3f4; color: #632032; }
+.support article, .support form { padding: 1.25rem; background: white; color: #302532; border: 1px solid #eadfe3; border-radius: 1rem; margin: 1rem 0; }
+.support article p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.support time { color: #645561; font-size: .88rem; }
+.support select, .support textarea { display: block; box-sizing: border-box; width: 100%; padding: .6rem; margin: .75rem 0; font: inherit; }
+.support button { border: none; border-radius: 2rem; padding: .7rem 1.4rem; color: white; background: #a41839; cursor: pointer; }

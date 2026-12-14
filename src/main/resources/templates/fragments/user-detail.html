@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<a th:fragment="back" class="u-detail-back" href="/user/history">
+  <svg th:replace="~{fragments/user :: icon('arrow')}"></svg>
+  <span data-i18n="u.detail.history" th:text="#{u.detail.history}"></span>
+</a>
+<div th:fragment="hospital(facility)" class="u-detail-contact">
+  <h2 th:text="${facility.name}"></h2>
+  <a class="rh-button secondary" th:unless="${#strings.isEmpty(facility.contactPhone)}" th:href="|tel:${facility.contactPhone}|">
+    <svg th:replace="~{fragments/user :: icon('phone')}"></svg>
+    <span th:text="${facility.contactPhone}"></span>
+  </a>
+</div>
+<section th:fragment="timeline(emptyLabel)" class="u-detail-timeline">
+  <div class="u-status-heading">
+    <svg th:replace="~{fragments/user :: icon('history')}"></svg>
+    <h2 data-i18n="u.timeline" th:text="#{u.timeline}"></h2>
+  </div>
+  <p class="u-muted" th:if="${#lists.isEmpty(timeline)}" th:data-i18n="${emptyLabel}" th:text="#{${emptyLabel}}"></p>
+  <ol th:unless="${#lists.isEmpty(timeline)}">
+    <li th:each="event : ${timeline}">
+      <svg th:replace="~{fragments/user :: icon('history')}"></svg>
+      <time th:if="${event.createdAt != null}" th:datetime="${event.createdAt}" th:text="${#temporals.format(event.createdAt,'yyyy-MM-dd HH:mm')}"></time>
+      <strong th:if="${#strings.isEmpty(event.reason)}" th:data-i18n="${'action.'+event.action}" th:text="#{${'action.'+event.action}}"></strong>
+      <details th:unless="${#strings.isEmpty(event.reason)}" th:open="${eventStat.last or event.action == 'INFORMATION_REQUESTED' or event.action == 'EVIDENCE_REQUESTED'}">
+        <summary th:data-i18n="${'action.'+event.action}" th:text="#{${'action.'+event.action}}"></summary>
+        <p th:text="${event.reason}"></p>
+      </details>
+    </li>
+  </ol>
+</section>
+</body></html>

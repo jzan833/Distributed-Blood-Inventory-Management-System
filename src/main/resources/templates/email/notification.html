@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${language}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="x-apple-disable-message-reformatting">
+    <title th:text="${purpose}">Redhope update</title>
+    <style type="text/css">
+        @media screen and (max-width:480px) {
+            .rh-email-gutter { padding:18px 8px !important; }
+            .rh-email-card { border-radius:10px !important; }
+            .rh-email-header { padding:18px 20px !important; }
+            .rh-email-title { padding:26px 20px 10px !important; }
+            .rh-email-content { padding:12px 20px 24px !important; }
+            .rh-email-heading { font-size:21px !important; }
+        }
+    </style>
+</head>
+<body style="margin:0;padding:0;background-color:#f6f2f3;color:#29252b;font-family:Arial,'Myanmar Text','Noto Sans Myanmar',sans-serif;line-height:1.75;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#f6f2f3" style="width:100%;background-color:#f6f2f3;">
+    <tr>
+        <td class="rh-email-gutter" align="center" style="padding:32px 14px;">
+            <table class="rh-email-card" role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:620px;background-color:#ffffff;border:1px solid #eadfe2;border-radius:16px;overflow:hidden;">
+                <tr th:replace="~{email/layout :: header}"></tr>
+                <tr>
+                    <td class="rh-email-title" style="padding:34px 38px 12px;">
+                        <h1 class="rh-email-heading" style="margin:0;color:#29252b;font-size:24px;line-height:1.45;font-weight:700;" th:text="${purpose}">Redhope update</h1>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="rh-email-content" style="padding:16px 38px 28px;">
+                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;margin:0 0 18px;border-left:4px solid #b4213b;background-color:#fff4f6;">
+                            <tr>
+                                <td style="padding:14px 17px;color:#563c43;font-size:15px;line-height:1.8;" th:text="${status}">Status</td>
+                            </tr>
+                        </table>
+
+                        <p style="margin:0 0 22px;color:#51484c;font-size:15px;line-height:1.9;" th:text="${nextStep}">Next step</p>
+
+                        <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 22px;">
+                            <tr>
+                                <td align="center" bgcolor="#b4213b" style="border-radius:9px;background-color:#b4213b;">
+                                    <a th:href="${url}" href="#" style="display:inline-block;padding:13px 23px;border:1px solid #b4213b;border-radius:9px;color:#ffffff;background-color:#b4213b;font-size:15px;font-weight:700;line-height:1.5;text-align:center;text-decoration:none;" th:text="${button}">View update</a>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <p th:if="${phone != null and !#strings.isEmpty(phone)}" style="margin:0 0 14px;color:#51484c;font-size:14px;line-height:1.8;overflow-wrap:anywhere;" th:text="${phone}">Hospital phone</p>
+                        <p th:if="${settingsUrl != null and !#strings.isEmpty(settingsUrl)}" style="margin:0;color:#665d65;font-size:13px;line-height:1.8;">
+                            <a th:href="${settingsUrl}" href="#" style="color:#8c1930;text-decoration:underline;text-underline-offset:3px;font-weight:600;" th:text="${settingsLabel}">Notification settings</a>
+                        </p>
+                    </td>
+                </tr>
+                <tr th:replace="~{email/layout :: footer}"></tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

@@ -7,6 +7,8 @@ import com.redhope.enums.BloodType;
 import com.redhope.enums.Urgency;
 
 public class UrgentNeedDTO {
+    private final Long id;
+    public Long getId() { return id; }
 
     private final String hospitalName;
     private final String bloodType;
@@ -21,6 +23,7 @@ public class UrgentNeedDTO {
 
     public UrgentNeedDTO(Long id, String hospitalName, BloodType bloodType,
                          Urgency urgency, LocalDateTime requestedAt) {
+        this.id=id;
         this.hospitalName = hospitalName;
         this.bloodType = bloodType.name();
         this.bloodTypeDisplayName = bloodType.getDisplayName();

@@ -1,29 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Page Not Found - RedHope</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fffcfc">
+    <title th:text="|#{legacy.cb2f00d1e554} · Redhope|">Page not found · Redhope</title>
+    <link rel="icon" type="image/svg+xml" href="/images/brand/favicon.svg">
+    <link rel="stylesheet" href="/css/error.css">
 </head>
-<body class="bg-light">
-    <div class="container">
-        <div class="row justify-content-center align-items-center min-vh-100">
-            <div class="col-md-6 text-center">
-                <div class="card shadow border-0">
-                    <div class="card-body p-5">
-                        <i class="fas fa-compass fa-4x text-danger mb-4"></i>
-                        <h1 class="display-4 fw-bold">404</h1>
-                        <h3 class="mb-3">Page Not Found</h3>
-                        <p class="text-muted mb-4">The page you are looking for does not exist or has been moved.</p>
-                        <a href="/" class="btn btn-danger"><i class="fas fa-home me-2"></i>Go Home</a>
-                        <a href="/login" class="btn btn-outline-secondary ms-2"><i class="fas fa-sign-in-alt me-2"></i>Login</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<body>
+<div class="rh-error-shell">
+    <header class="rh-error-header">
+        <a class="rh-error-brand" href="/" aria-label="Redhope home"><img src="/images/brand/mark.svg" width="34" height="39" alt="">redhope.</a>
+        <nav class="rh-error-languages" aria-label="Language">
+            <a href="/?lang=my" lang="my" th:attr="aria-current=${#locale.language == 'my' ? 'true' : 'false'}">MYA</a>
+            <span aria-hidden="true">/</span>
+            <a href="/?lang=en" lang="en" th:attr="aria-current=${#locale.language == 'en' ? 'true' : 'false'}">ENG</a>
+        </nav>
+    </header>
+    <main th:replace="~{error/layout :: page('404', #{legacy.cb2f00d1e554}, #{legacy.ee3c29ebf97c}, true)}"></main>
+</div>
 </body>
 </html>

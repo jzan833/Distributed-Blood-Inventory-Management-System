@@ -1,354 +1,165 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>History - RedHope</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="/css/main.css" rel="stylesheet">
-    <link href="/css/user.css" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-i18n="u.history" th:text="#{u.history}"></title>
+  <th:block th:replace="~{fragments/ui :: head}"></th:block>
+  <link rel="stylesheet" href="/css/user-history.css">
 </head>
-<body class="user-page">
+<body class="rh-user">
+<header th:replace="~{fragments/ui :: header}"></header>
+<main id="main-content" class="u-history" th:with="emptyHistory=${#lists.isEmpty(requests) and #lists.isEmpty(donations)}">
+  <div class="u-page-heading">
+    <a href="/user/dashboard" data-i18n="u.back.dashboard" th:text="#{u.back.dashboard}"></a>
+    <h1 data-i18n="u.history" th:text="#{u.history}"></h1>
+    <p data-i18n="u.history.subtitle" th:text="#{u.history.subtitle}"></p>
+  </div>
 
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg fixed-top user-nav" id="userNav">
-        <div class="container">
-            <a class="navbar-brand" href="/">
-                <i class="fas fa-heart-pulse"></i>RedHope
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#userNavbar"
-                    aria-controls="userNavbar" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="userNavbar">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/user/dashboard"><i class="fas fa-tachometer-alt me-1"></i> Dashboard</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/user/request-blood"><i class="fas fa-hand-holding-medical me-1"></i> သွေးတောင်းခံရန်</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/user/donate-blood"><i class="fas fa-tint me-1"></i> သွေးလှူဒါန်းရန်</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="/user/history"><i class="fas fa-history me-1"></i> မှတ်တမ်း</a>
-                    </li>
-                </ul>
-                <div class="d-flex align-items-center user-area">
-                    <div class="user-avatar" th:text="${userName.substring(0, 2).toUpperCase()}">JD</div>
-                    <span class="user-name d-none d-sm-inline" th:text="${userName}">John Doe</span>
-                    <form th:action="@{/logout}" method="post" class="d-inline">
-                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                        <button type="submit" class="btn-logout">
-                            <i class="fas fa-sign-out-alt"></i> <span class="d-none d-sm-inline">ထွက်မည်</span>
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </nav>
+  <section th:if="${emptyHistory}" class="u-history-start">
+    <svg th:replace="~{fragments/user :: icon('history')}"></svg>
+    <h2 data-i18n="u.history.empty" th:text="#{u.history.empty}"></h2>
+    <div>
+      <a href="/user/request-blood" class="rh-button">
+        <svg th:replace="~{fragments/user :: icon('request')}"></svg>
+        <span data-i18n="home.request" th:text="#{home.request}"></span>
+      </a>
+      <a href="/user/donate-blood" class="rh-button secondary">
+        <svg th:replace="~{fragments/user :: icon('heart')}"></svg>
+        <span data-i18n="home.donate" th:text="#{home.donate}"></span>
+      </a>
+    </div>
+  </section>
 
-    <!-- Background Layer -->
-    <div class="page-bg-layer">
-        <div class="bg-orb teal bg-orb-1"></div>
-        <div class="bg-orb red bg-orb-2"></div>
+  <div th:unless="${emptyHistory}" data-user-history>
+    <div class="u-filter-tabs" role="group" th:aria-label="#{u.history.info}" data-i18n-aria-label="u.history.info">
+      <button type="button" data-history-kind="all" aria-pressed="true">
+        <span data-i18n="u.all" th:text="#{u.all}"></span>
+        <small th:text="${#lists.size(requests) + #lists.size(donations)}"></small>
+      </button>
+      <button type="button" data-history-kind="request" aria-pressed="false">
+        <span data-i18n="u.requests" th:text="#{u.requests}"></span>
+        <small th:text="${#lists.size(requests)}"></small>
+      </button>
+      <button type="button" data-history-kind="donation" aria-pressed="false">
+        <span data-i18n="u.donations" th:text="#{u.donations}"></span>
+        <small th:text="${#lists.size(donations)}"></small>
+      </button>
+    </div>
+    <div class="u-filters">
+      <label><span data-i18n="u.search" th:text="#{u.search}"></span>
+        <span class="u-history-search"><svg th:replace="~{fragments/user :: icon('search')}"></svg>
+          <input type="search" data-history-search autocomplete="off">
+        </span>
+      </label>
+      <label><span data-i18n="u.status" th:text="#{u.status}"></span>
+        <select data-history-status>
+          <option value="" data-i18n="u.all" th:text="#{u.all}"></option>
+          <option th:each="status : ${T(com.redhope.enums.DonationStatus).values()}" th:value="${status.name()}"
+                  th:data-i18n="${'status.'+status.name()}" th:text="#{${'status.'+status.name()}}"></option>
+          <option value="CANCELLATION_REQUESTED" data-i18n="u.cancel.pending" th:text="#{u.cancel.pending}"></option>
+        </select>
+      </label>
+      <label><span data-i18n="u.from" th:text="#{u.from}"></span><input type="date" data-history-from></label>
+      <label><span data-i18n="u.to" th:text="#{u.to}"></span><input type="date" data-history-to></label>
+    </div>
+    <div class="u-section-top">
+      <p class="u-result-count" data-history-count role="status" aria-live="polite"></p>
+      <button type="button" class="secondary" data-history-clear data-i18n="u.clear" th:text="#{u.clear}"></button>
     </div>
 
-    <div class="user-main">
-        <div class="container py-4">
-            <!-- Page Header -->
-            <div class="page-header fade-in-up">
-                <span class="section-label">ကျွန်ုပ်၏ လှုပ်ရှားမှုများ</span>
-                <h2>ကျွန်ုပ်၏ လှုပ်ရှားမှု မှတ်တမ်း</h2>
-                <p>သင့်၏ သွေးတောင်းခံမှုများနှင့် သွေးလှူဒါန်းမှု ရက်ချိန်းများအားလုံးကို တစ်နေရာတည်းတွင် ကြည့်ရှုစစ်ဆေးပါ။</p>
+    <table class="u-history-table" th:aria-label="#{u.history}" data-i18n-aria-label="u.history">
+      <thead>
+        <tr>
+          <th scope="col" data-i18n="u.history.record" th:text="#{u.history.record}"></th>
+          <th scope="col" data-i18n="u.history.info" th:text="#{u.history.info}"></th>
+          <th scope="col" data-i18n="u.status" th:text="#{u.status}"></th>
+          <th scope="col"><span class="rh-sr" data-i18n="u.details" th:text="#{u.details}"></span></th>
+        </tr>
+      </thead>
+      <tbody class="u-history-list">
+        <tr class="u-history-item" data-history-item th:each="item : ${requests}" data-kind="request"
+            th:attr="data-status=${item.cancellationRequested ? 'CANCELLATION_REQUESTED' : item.status.name()},data-date=${#temporals.format(item.requestedAt,'yyyy-MM-dd')},data-submitted=${item.requestedAt}">
+          <th scope="row">
+            <div class="u-record-title">
+              <svg th:replace="~{fragments/user :: icon('request')}"></svg>
+              <div>
+                <span class="u-kind-label"><span data-i18n="kind.REQUEST" th:text="#{kind.REQUEST}"></span> · #<span th:text="${item.id}"></span></span>
+                <strong th:data-hospital-en="${item.hospital.name}" th:data-hospital-my="${(hospitalLabels?.get('name:' + item.hospital.name) ?: item.hospital.name)}" th:text="${#locale.language == 'my' ? (hospitalLabels?.get('name:' + item.hospital.name) ?: item.hospital.name) : item.hospital.name}"></strong>
+                <span class="u-record-hint"><span data-i18n="u.submitted" th:text="#{u.submitted}"></span> <time th:datetime="${item.requestedAt}" th:text="${#temporals.format(item.requestedAt,'yyyy-MM-dd')}"></time></span>
+              </div>
             </div>
-
-            <!-- Alerts -->
-            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="fas fa-check-circle me-2"></i>
-                <span th:text="${successMessage}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </th>
+          <td>
+            <strong class="u-record-blood" th:text="${item.bloodType.displayName}"></strong>
+            · <span th:text="${item.quantity}"></span> <span data-i18n="home.units" th:text="#{home.units}"></span>
+            <span class="u-record-hint" th:if="${item.neededDate != null}">
+              <span data-i18n="form.date" th:text="#{form.date}"></span> <time th:text="${item.neededDate}"></time>
+            </span>
+          </td>
+          <td><span th:replace="~{fragments/user :: requestStatus(${item})}"></span></td>
+          <td><a th:href="@{/user/requests/{id}(id=${item.id})}">
+            <span data-i18n="u.details" th:text="#{u.details}"></span><span class="rh-sr"> #<span th:text="${item.id}"></span></span>
+            <svg th:replace="~{fragments/user :: icon('arrow')}"></svg>
+          </a></td>
+        </tr>
+        <tr class="u-history-item" data-history-item th:each="item : ${donations}" data-kind="donation"
+            th:attr="data-status=${item.status.name()},data-date=${#temporals.format(item.requestedAt,'yyyy-MM-dd')},data-submitted=${item.requestedAt}">
+          <th scope="row">
+            <div class="u-record-title">
+              <svg th:replace="~{fragments/user :: icon('heart')}"></svg>
+              <div>
+                <span class="u-kind-label"><span data-i18n="kind.DONATION" th:text="#{kind.DONATION}"></span> · #<span th:text="${item.id}"></span></span>
+                <strong th:data-hospital-en="${item.hospital.name}" th:data-hospital-my="${(hospitalLabels?.get('name:' + item.hospital.name) ?: item.hospital.name)}" th:text="${#locale.language == 'my' ? (hospitalLabels?.get('name:' + item.hospital.name) ?: item.hospital.name) : item.hospital.name}"></strong>
+                <span class="u-record-hint"><span data-i18n="u.submitted" th:text="#{u.submitted}"></span> <time th:datetime="${item.requestedAt}" th:text="${#temporals.format(item.requestedAt,'yyyy-MM-dd')}"></time></span>
+              </div>
             </div>
-
-            <div th:if="${broadcastMessage}" class="alert alert-warning alert-dismissible fade show" role="alert">
-                <i class="fas fa-broadcast-tower me-2"></i>
-                <span th:text="${broadcastMessage}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-
-            <!-- Tabs -->
-            <ul class="nav history-tabs fade-in-up delay-1" id="historyTabs">
-                <li class="nav-item">
-                    <a class="nav-link active" href="#" data-tab="requests">
-                        <i class="fas fa-hand-holding-medical me-1"></i>ကျွန်ုပ်၏ သွေးတောင်းခံမှုများ
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#" data-tab="donations">
-                        <i class="fas fa-tint me-1"></i>ကျွန်ုပ်၏ သွေးလှူဒါန်းမှုများ
-                    </a>
-                </li>
-            </ul>
-
-            <div class="tab-content fade-in-up delay-2">
-                <!-- Requests -->
-                <div id="requests" class="tab-pane fade show active">
-                    <div th:if="${requests.empty}" class="empty-state">
-                        <div class="empty-icon">
-                            <i class="fas fa-hand-holding-medical"></i>
-                        </div>
-                        <p class="text-muted mb-0">သင်သည် သွေးတောင်းခံမှု တစ်စုံတစ်ရာ ပြုလုပ်ထားခြင်း မရှိသေးပါ။</p>
-                        <a href="/user/request-blood" class="btn btn-primary btn-sm">
-                            <i class="fas fa-plus me-1"></i>ပထမဦးဆုံး တောင်းခံလွှာ ပေးပို့မည်
-                        </a>
-                    </div>
-
-                    <div th:unless="${requests.empty}">
-                        <!-- Desktop Table -->
-                        <div class="table-responsive-history">
-                            <div class="activity-card">
-                                <div class="activity-header">
-                                    <h5><i class="fas fa-hand-holding-medical"></i>သွေးတောင်းခံမှုများ</h5>
-                                </div>
-                                <div class="table-responsive">
-                                    <table class="table table-hover recent-activity-table align-middle mb-0">
-                                        <thead>
-                                        <tr>
-                                            <th scope="col">အိုင်ဒီ (ID)</th>
-                                            <th scope="col">ဆေးရုံ</th>
-                                            <th scope="col">သွေးအမျိုးအစား</th>
-                                            <th scope="col">အရေးကြီးမှု</th>
-                                            <th scope="col">အခြေအနေ</th>
-                                            <th scope="col">တောင်းခံသည့်ရက်စွဲ</th>
-                                            <th scope="col" class="text-end">လုပ်ဆောင်ချက်များ</th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                        <tr th:each="req : ${requests}">
-                                            <td th:text="${req.id}">#001</td>
-                                            <td>
-                                                <div class="fw-medium" th:text="${req.hospital.name}">မြို့နယ် ဆေးရုံကြီး</div>
-                                                <small class="text-muted" th:text="${req.hospital.city}">မြို့လယ်</small>
-                                            </td>
-                                            <td>
-                                                <span th:classappend="${#strings.contains(req.bloodType.name(), 'O_') ? 'bg-success' : (#strings.contains(req.bloodType.name(), 'AB_') ? 'bg-danger' : 'bg-warning text-dark')}"
-                                                      class="badge blood-type-badge history-blood-badge"
-                                                      th:text="${req.bloodType.displayName}">A+</span>
-                                            </td>
-                                            <td>
-                                                <span th:classappend="${req.urgency.name() == 'CRITICAL' ? 'urgency-critical' : (req.urgency.name() == 'HIGH' ? 'urgency-high' : 'urgency-normal')}"
-                                                      class="badge urgency-badge"
-                                                      th:text="${req.urgency.displayName}">အရေးကြီး</span>
-                                            </td>
-                                            <td>
-                                                <span class="badge status-badge"
-                                                      th:classappend="${req.status.name() == 'PENDING' ? 'status-pending' : (req.status.name() == 'APPROVED' ? 'status-approved' : ((req.status.name() == 'REJECTED' or req.status.name() == 'CANCELLED') ? 'status-rejected' : (req.status.name() == 'COMPLETED' ? 'status-completed' : 'bg-secondary')))}"
-                                                      th:text="${req.status.displayName}">စစ်ဆေးရန် စောင့်ဆိုင်းဆဲ</span>
-                                            </td>
-                                            <td th:text="${#temporals.format(req.requestedAt, 'MMM d, yyyy h:mm a')}">ဇန် ၁၅၊ ၂၀၂၄ ၁၀:၃၀ နံနက်</td>
-                                            <td class="text-end">
-                                                <div th:unless="${req.status.name() == 'PENDING'}" class="text-muted small fst-italic"
-                                                     th:text="${req.status.displayName}">စစ်ဆေးရန် စောင့်ဆိုင်းဆဲ</div>
-                                            </td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Mobile Cards -->
-                        <div class="history-cards-mobile" style="display: none;">
-                            <div th:each="req : ${requests}" class="history-card">
-                                <div class="history-card-icon red">
-                                    <i class="fas fa-hand-holding-medical"></i>
-                                </div>
-                                <div class="history-card-body">
-                                    <div class="history-card-title">သွေးတောင်းခံမှု #<span th:text="${req.id}">001</span></div>
-                                    <div class="history-card-meta">
-                                        <span th:text="${req.hospital.name}">မြို့နယ် ဆေးရုံကြီး</span> · <span th:text="${req.hospital.city}">မြို့လယ်</span>
-                                    </div>
-                                    <div class="history-card-footer">
-                                        <span class="badge urgency-badge"
-                                              th:classappend="${req.urgency.name() == 'CRITICAL' ? 'urgency-critical' : (req.urgency.name() == 'HIGH' ? 'urgency-high' : 'urgency-normal')}"
-                                              th:text="${req.urgency.displayName}">အရေးကြီး</span>
-                                        <span class="badge status-badge"
-                                              th:classappend="${req.status.name() == 'PENDING' ? 'status-pending' : (req.status.name() == 'APPROVED' ? 'status-approved' : ((req.status.name() == 'REJECTED' or req.status.name() == 'CANCELLED') ? 'status-rejected' : (req.status.name() == 'COMPLETED' ? 'status-completed' : 'bg-secondary')))}"
-                                              th:text="${req.status.displayName}">စစ်ဆေးရန် စောင့်ဆိုင်းဆဲ</span>
-                                        <span class="history-card-date" th:text="${#temporals.format(req.requestedAt, 'MMM d, yyyy')}">ဇန် ၁၅၊ ၂၀၂၄</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Donations -->
-                <div id="donations" class="tab-pane fade">
-                    <div th:if="${donations.empty}" class="empty-state">
-                        <div class="empty-icon">
-                            <i class="fas fa-tint"></i>
-                        </div>
-                        <p class="text-muted mb-0">သင်သည် သွေးလှူဒါန်းရန် ရက်ချိန်း ရယူထားခြင်း မရှိသေးပါ။</p>
-                        <a href="/user/donate-blood" class="btn btn-primary btn-sm">
-                            <i class="fas fa-plus me-1"></i>ပထမဦးဆုံး ရက်ချိန်း ရယူမည်
-                        </a>
-                    </div>
-
-                    <div th:unless="${donations.empty}">
-                        <!-- Desktop Table -->
-                        <div class="table-responsive-history">
-                            <div class="activity-card">
-                                <div class="activity-header">
-                                    <h5><i class="fas fa-tint"></i>သွေးလှူဒါန်းမှု မှတ်တမ်း</h5>
-                                </div>
-                                <div class="table-responsive">
-                                    <table class="table table-hover recent-activity-table align-middle mb-0">
-                                        <thead>
-                                        <tr>
-                                            <th scope="col">အိုင်ဒီ (ID)</th>
-                                            <th scope="col">ဆေးရုံ</th>
-                                            <th scope="col">သွေးအမျိုးအစား</th>
-                                            <th scope="col">လှူဒါန်းလိုသည့်ရက်</th>
-                                            <th scope="col">အခြေအနေ</th>
-                                            <th scope="col">လျှောက်ထားသည့်ရက်</th>
-                                            <th scope="col" class="text-end">လုပ်ဆောင်ချက်များ</th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                        <tr th:each="don : ${donations}">
-                                            <td th:text="${don.id}">#001</td>
-                                            <td>
-                                                <div class="fw-medium" th:text="${don.hospital.name}">မြို့နယ် ဆေးရုံကြီး</div>
-                                                <small class="text-muted" th:text="${don.hospital.city}">မြို့လယ်</small>
-                                            </td>
-                                            <td>
-                                                <span th:classappend="${#strings.contains(don.donor.bloodType.name(), 'O_') ? 'bg-success' : (#strings.contains(don.donor.bloodType.name(), 'AB_') ? 'bg-danger' : 'bg-warning text-dark')}"
-                                                      class="badge blood-type-badge history-blood-badge"
-                                                      th:text="${don.donor.bloodType.displayName}">A+</span>
-                                            </td>
-                                            <td th:text="${#temporals.format(don.preferredDate, 'MMM d, yyyy')}">ဇန် ၁၅၊ ၂၀၂၄</td>
-                                            <td>
-                                                <span class="badge status-badge"
-                                                      th:classappend="${don.status.name() == 'PENDING' ? 'status-pending' : (don.status.name() == 'APPROVED' ? 'status-approved' : ((don.status.name() == 'REJECTED' or don.status.name() == 'CANCELLED') ? 'status-rejected' : (don.status.name() == 'COMPLETED' ? 'status-completed' : 'bg-secondary')))}"
-                                                      th:text="${don.status.displayName}">စစ်ဆေးရန် စောင့်ဆိုင်းဆဲ</span>
-                                            </td>
-                                            <td th:text="${#temporals.format(don.requestedAt, 'MMM d, yyyy h:mm a')}">ဇန် ၁၅၊ ၂၀၂၄ ၁၀:၃၀ နံနက်</td>
-                                            <td class="text-end">
-                                                <div th:unless="${don.status.name() == 'PENDING'}" class="text-muted small fst-italic"
-                                                     th:text="${don.status.displayName}">စစ်ဆေးရန် စောင့်ဆိုင်းဆဲ</div>
-                                            </td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Mobile Cards -->
-                        <div class="history-cards-mobile" style="display: none;">
-                            <div th:each="don : ${donations}" class="history-card">
-                                <div class="history-card-icon teal">
-                                    <i class="fas fa-tint"></i>
-                                </div>
-                                <div class="history-card-body">
-                                    <div class="history-card-title">သွေးလှူဒါန်းမှု #<span th:text="${don.id}">001</span></div>
-                                    <div class="history-card-meta">
-                                        <span th:text="${don.hospital.name}">မြို့နယ် ဆေးရုံကြီး</span> · <span th:text="${don.hospital.city}">မြို့လယ်</span>
-                                    </div>
-                                    <div class="history-card-footer">
-                                        <span class="badge blood-type-badge history-blood-badge"
-                                              th:classappend="${#strings.contains(don.donor.bloodType.name(), 'O_') ? 'bg-success' : (#strings.contains(don.donor.bloodType.name(), 'AB_') ? 'bg-danger' : 'bg-warning text-dark')}"
-                                              th:text="${don.donor.bloodType.displayName}">A+</span>
-                                        <span class="badge status-badge"
-                                              th:classappend="${don.status.name() == 'PENDING' ? 'status-pending' : (don.status.name() == 'APPROVED' ? 'status-approved' : ((don.status.name() == 'REJECTED' or don.status.name() == 'CANCELLED') ? 'status-rejected' : (don.status.name() == 'COMPLETED' ? 'status-completed' : 'bg-secondary')))}"
-                                              th:text="${don.status.displayName}">စစ်ဆေးရန် စောင့်ဆိုင်းဆဲ</span>
-                                        <span class="history-card-date" th:text="${#temporals.format(don.preferredDate, 'MMM d, yyyy')}">ဇန် ၁၅၊ ၂၀၂၄</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+          </th>
+          <td>
+            <th:block th:if="${item.status.name() == 'COMPLETED'}">
+              <span class="u-record-hint" data-i18n="u.history.recorded" th:text="#{u.history.recorded}"></span>
+              <time th:if="${item.completedAt != null}" th:datetime="${item.completedAt}" th:text="${#temporals.format(item.completedAt,'yyyy-MM-dd HH:mm')}"></time>
+              <span th:if="${item.completedAt == null}" data-i18n="u.unset" th:text="#{u.unset}"></span>
+              <span class="u-record-hint" data-i18n="u.history.blood" th:text="#{u.history.blood}"></span>
+              <strong th:if="${item.collectedBloodType != null}" class="u-record-blood" th:text="${item.collectedBloodType.displayName}"></strong>
+              <span th:if="${item.collectedBloodType == null}" data-i18n="u.unset" th:text="#{u.unset}"></span>
+            </th:block>
+            <th:block th:unless="${item.status.name() == 'COMPLETED'}">
+              <th:block th:if="${item.status.name() == 'ALTERNATIVE_PROPOSED' and item.proposedDate != null}">
+                <span class="u-record-hint" data-i18n="u.history.proposed" th:text="#{u.history.proposed}"></span>
+                <time th:text="${item.proposedDate}"></time>
+                <time th:if="${item.proposedTime != null}" th:text="${#temporals.format(item.proposedTime,'HH:mm')}"></time>
+              </th:block>
+              <th:block th:unless="${item.status.name() == 'ALTERNATIVE_PROPOSED' and item.proposedDate != null}">
+                <span th:if="${item.status.name() == 'APPROVED'}" class="u-record-hint" data-i18n="u.history.confirmed" th:text="#{u.history.confirmed}"></span>
+                <span th:unless="${item.status.name() == 'APPROVED'}" class="u-record-hint" data-i18n="donation.date" th:text="#{donation.date}"></span>
+                <time th:text="${item.preferredDate}"></time>
+                <time th:if="${item.preferredTime != null}" th:text="${#temporals.format(item.preferredTime,'HH:mm')}"></time>
+              </th:block>
+            </th:block>
+          </td>
+          <td>
+            <span th:replace="~{fragments/user :: donationStatus(${item})}"></span>
+            <span th:if="${item.status.name() == 'COMPLETED'}" class="u-status"
+                  th:with="result=${item.checkResult == null ? 'NOT_RECORDED' : item.checkResult.name()}" th:attr="data-status=${result}">
+              <span th:data-i18n="${'check.'+result}" th:text="#{${'check.'+result}}"></span>
+            </span>
+          </td>
+          <td><a th:href="@{/user/donations/{id}(id=${item.id})}">
+            <span data-i18n="u.details" th:text="#{u.details}"></span><span class="rh-sr"> #<span th:text="${item.id}"></span></span>
+            <svg th:replace="~{fragments/user :: icon('arrow')}"></svg>
+          </a></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="u-empty" data-history-empty hidden data-i18n="u.no.results" th:text="#{u.no.results}"></p>
+    <div class="u-history-pages" data-history-pagination hidden>
+      <button type="button" class="secondary" data-history-prev data-i18n="u.previous" th:text="#{u.previous}"></button>
+      <span data-history-page aria-live="polite"></span>
+      <button type="button" class="secondary" data-history-next data-i18n="u.next" th:text="#{u.next}"></button>
     </div>
-
-    <!-- Footer -->
-    <footer class="compact-footer">
-        <div class="container">
-            <div class="row align-items-center g-3">
-                <div class="col-md-4">
-                    <div class="footer-brand">
-                        <i class="fas fa-heart-pulse"></i>RedHope
-                    </div>
-                    <p class="footer-tagline">အသက်ပေါင်းများစွာကို ကယ်တင်နိုင်ရန် သွေးလှူရှင်များနှင့် ဆေးရုံများကို အချိန်နဲ့တပြေးညီ ချိတ်ဆက်ပေးနေပါသည်။</p>
-                    <div class="footer-social">
-                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                    </div>
-                </div>
-                <div class="col-md-8">
-                    <ul class="footer-links">
-                        <li><a href="/signup">သွေးလှူဒါန်းရန်</a></li>
-                        <li><a href="/signup">သွေးတောင်းခံရန်</a></li>
-                        <li><a href="#how-it-works">လုပ်ဆောင်ပုံ အဆင့်ဆင့်</a></li>
-                        <li><a href="#knowledge">သွေးဆိုင်ရာ သိကောင်းစရာ</a></li>
-                        <li><a href="#about">အကြောင်းအရာ</a></li>
-                        <li><a href="#">ဆက်သွယ်ရန်</a></li>
-                        <li><a href="#">ကိုယ်ရေးအချက်အလက် မူဝါဒ</a></li>
-                        <li><a href="#">ဝန်ဆောင်မှု စည်းမျဉ်းများ</a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p class="mb-0">&copy; 2026 RedHope. မူပိုင်ခွင့်များအားလုံး ရယူထားပြီးဖြစ်သည်။ အသက်ပေါင်းများစွာကို ကယ်တင်ရန် မေတ္တာဖြင့် ဖန်တီးထားသည်။</p>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            var tabs = document.querySelectorAll('#historyTabs .nav-link');
-            var tabPanes = document.querySelectorAll('.tab-pane');
-
-            tabs.forEach(function(tab) {
-                tab.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    var targetTab = this.getAttribute('data-tab');
-
-                    tabs.forEach(function(t) { t.classList.remove('active'); });
-                    this.classList.add('active');
-
-                    tabPanes.forEach(function(pane) {
-                        pane.classList.remove('show', 'active');
-                    });
-                    document.getElementById(targetTab).classList.add('show', 'active');
-                });
-            });
-        });
-    </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        (function() {
-            var navbar = document.getElementById('userNav');
-            if (!navbar) return;
-
-            function updateNavbar() {
-                if (window.scrollY > 50) {
-                    navbar.classList.add('scrolled');
-                } else {
-                    navbar.classList.remove('scrolled');
-                }
-            }
-
-            window.addEventListener('scroll', updateNavbar, { passive: true });
-            updateNavbar();
-        })();
-    </script>
+  </div>
+</main>
+<footer th:replace="~{fragments/ui :: footer}"></footer>
 </body>
 </html>

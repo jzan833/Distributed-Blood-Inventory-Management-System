@@ -1,506 +1,85 @@
-<!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - RedHope</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="/css/main.css" rel="stylesheet">
-    <link href="/css/dashboard.css" rel="stylesheet">
-    <style>
-        .admin-sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            height: 100vh;
-            width: 260px;
-            background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
-            color: #fff;
-            z-index: 1030;
-            transition: transform 0.3s ease;
-            display: flex;
-            flex-direction: column;
-        }
-        .admin-sidebar .sidebar-brand {
-            padding: 1.5rem 1rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .admin-sidebar .sidebar-brand a {
-            color: #fff;
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 1.25rem;
-        }
-        .admin-sidebar .nav-link {
-            color: rgba(255, 255, 255, 0.8);
-            padding: 0.75rem 1rem;
-            margin: 0.125rem 0.75rem;
-            border-radius: 0.5rem;
-            transition: all 0.2s ease;
-            font-weight: 500;
-        }
-        .admin-sidebar .nav-link:hover,
-        .admin-sidebar .nav-link.active {
-            color: #fff;
-            background-color: rgba(255, 255, 255, 0.15);
-        }
-        .admin-sidebar .nav-link.active {
-            background-color: #fff;
-            color: #dc2626;
-        }
-        .admin-sidebar .nav-link i {
-            width: 1.25rem;
-            text-align: center;
-            margin-right: 0.75rem;
-        }
-        .admin-sidebar .sidebar-footer {
-            margin-top: auto;
-            padding: 1rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .admin-main-content {
-            margin-left: 260px;
-            min-height: 100vh;
-        }
-        .admin-mobile-overlay {
-            display: none;
-        }
-        .admin-welcome-header {
-            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
-            color: #fff;
-            border-radius: 0.75rem;
-        }
-        .admin-welcome-header h2,
-        .admin-welcome-header p {
-            color: #fff;
-        }
-        .stat-card {
-            border-radius: 0.75rem;
-            transition: all 0.3s ease;
-            border: none;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-        }
-        .stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-        }
-        .stat-card .card-body {
-            padding: 1.25rem;
-        }
-        .admin-main-content .stat-card .stat-value {
-            color: #fff !important;
-        }
-        .admin-main-content .stat-card .stat-label {
-            color: rgba(255, 255, 255, 0.9) !important;
-        }
-        .admin-main-content .stat-card .stat-icon {
-            color: #fff !important;
-        }
-        .stat-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 0.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.25rem;
-        }
-        .stat-value {
-            font-size: 1.75rem;
-            font-weight: 700;
-            line-height: 1;
-        }
-        .stat-label {
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #64748b;
-        }
-        .section-header {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #000;
-            margin-bottom: 1rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 2px solid #e2e8f0;
-        }
-        .section-header i {
-            color: #dc2626;
-        }
-        .activity-item {
-            padding: 1rem;
-            border-bottom: 1px solid #f1f5f9;
-            transition: all 0.2s ease;
-            display: flex;
-            justify-content: center;
-        }
-        .activity-item:last-child {
-            border-bottom: none;
-        }
-        .activity-item:hover {
-            background-color: #f8fafc;
-        }
-        .activity-item .d-flex {
-            width: 100%;
-            max-width: 900px;
-        }
-        .activity-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-        }
-        .quick-action-btn {
-            border-radius: 0.75rem;
-            padding: 1.75rem 1.5rem;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            border: 1px solid #e2e8f0;
-            background: #ffffff;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            min-height: 120px;
-        }
-        .quick-action-btn:hover {
-            transform: translateY(-3px);
-            background: #f8fafc;
-            border-color: #dc2626;
-            color: #000;
-        }
-        .quick-action-btn .stat-icon {
-            margin-bottom: 0;
-            flex-shrink: 0;
-            width: 56px;
-            height: 56px;
-            font-size: 1.5rem;
-        }
-        .quick-action-btn h6 {
-            color: #000;
-            font-weight: 600;
-            margin-bottom: 0.25rem;
-            font-size: 1.1rem;
-        }
-        .quick-action-btn small {
-            color: #64748b;
-            font-size: 0.95rem;
-        }
-        .card.shadow-sm {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-        }
-        .card.shadow-sm .card-body {
-            color: #000;
-        }
-        .activity-item h6 {
-            color: #000;
-        }
-        .activity-item .text-muted {
-            color: #64748b !important;
-        }
-        .stat-card.bg-warning {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
-        }
-        .stat-card.bg-warning .stat-label {
-            color: rgba(255, 255, 255, 0.9);
-        }
-        .stat-card.bg-info {
-            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
-        }
-        .stat-card.bg-info .stat-label {
-            color: rgba(255, 255, 255, 0.9);
-        }
-        .text-secondary {
-            color: #334155 !important;
-        }
-        .text-muted {
-            color: #64748b !important;
-        }
-        @media (max-width: 991.98px) {
-            .admin-sidebar {
-                transform: translateX(-100%);
-            }
-            .admin-sidebar.show {
-                transform: translateX(0);
-            }
-            .admin-main-content {
-                margin-left: 0;
-            }
-            .admin-mobile-overlay.show {
-                display: block;
-                position: fixed;
-                inset: 0;
-                background: rgba(0, 0, 0, 0.5);
-                z-index: 1025;
-            }
-        }
-    </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title th:text="#{nav.dashboard}"></title>
+<th:block th:replace="~{fragments/ui :: head}"></th:block>
+<script type="module" src="/js/public-3d.js"></script>
 </head>
-<body class="bg-light">
-
-    <!-- Mobile overlay -->
-    <div class="admin-mobile-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
-
-    <!-- Sidebar -->
-    <nav class="admin-sidebar" id="adminSidebar">
-        <div class="sidebar-brand">
-            <a href="/">
-                <i class="fas fa-heartbeat me-2"></i>RedHope
-            </a>
-        </div>
-        <div class="flex-grow-1 overflow-auto py-3">
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <a class="nav-link active" href="/admin/dashboard">
-                        <i class="fas fa-tachometer-alt"></i> Dashboard
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/admin/hospitals">
-                        <i class="fas fa-hospital"></i> Manage Hospitals
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/admin/users">
-                        <i class="fas fa-users"></i> Manage Users
-                    </a>
-                </li>
-            </ul>
-        </div>
-        <div class="sidebar-footer">
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <form th:action="@{/logout}" method="post" class="d-inline w-100">
-                        <button type="submit" class="nav-link border-0 bg-transparent text-white w-100 text-start">
-                            <i class="fas fa-sign-out-alt me-2"></i> Logout
-                        </button>
-                    </form>
-                </li>
-            </ul>
-        </div>
-    </nav>
-
-    <!-- Main Content -->
-    <div class="admin-main-content">
-        <!-- Top bar for mobile -->
-        <nav class="navbar navbar-dark bg-danger d-lg-none">
-            <div class="container-fluid">
-                <button class="btn btn-link text-white p-0" onclick="toggleSidebar()">
-                    <i class="fas fa-bars fa-lg"></i>
-                </button>
-                <span class="navbar-brand mb-0 h1 fw-bold">RedHope</span>
-                <span class="text-white small" th:text="${adminName}">Admin</span>
-            </div>
-        </nav>
-
-        <div class="container-fluid dashboard-container py-4">
-            <div class="container">
-                <div class="row">
-                    <div class="col-12">
-                        <h1 class="mb-4 text-secondary">
-                            <i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard
-                        </h1>
-                    </div>
-                </div>
-
-                <div class="row g-4 mb-4">
-                    <div class="col-12">
-                        <div class="admin-welcome-header p-4">
-                            <div class="row align-items-center">
-                                <div class="col-md-8">
-                                    <h2 class="mb-1" th:text="'Welcome, ' + ${adminName}">Welcome, Admin</h2>
-                                    <p class="mb-0 opacity-90">System-wide administration and oversight</p>
-                                </div>
-                                <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                                    <span class="badge bg-light text-dark fs-6">
-                                        <i class="fas fa-shield-alt me-1"></i>Super Admin
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row g-3 mb-4">
-                    <div class="col-6 col-md-4 col-xl-2">
-                        <div class="card stat-card bg-danger text-white h-100">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="stat-value" th:text="${totalHospitals}">0</div>
-                                        <div class="stat-label">Partner Hospitals</div>
-                                    </div>
-                                    <div class="stat-icon bg-white bg-opacity-25">
-                                        <i class="fas fa-hospital"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-4 col-xl-2">
-                        <div class="card stat-card bg-success text-white h-100">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="stat-value" th:text="${totalUsers}">0</div>
-                                        <div class="stat-label">Registered Users</div>
-                                    </div>
-                                    <div class="stat-icon bg-white bg-opacity-25">
-                                        <i class="fas fa-users"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-4 col-xl-2">
-                        <div class="card stat-card bg-info text-white h-100">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="stat-value" th:text="${totalDonations}">0</div>
-                                        <div class="stat-label">Total Donations</div>
-                                    </div>
-                                    <div class="stat-icon bg-white bg-opacity-25">
-                                        <i class="fas fa-tint"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-4 col-xl-2">
-                        <div class="card stat-card bg-warning text-white h-100">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="stat-value" th:text="${totalRequests}">0</div>
-                                        <div class="stat-label">Total Requests</div>
-                                    </div>
-                                    <div class="stat-icon bg-white bg-opacity-50">
-                                        <i class="fas fa-hand-holding-medical"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-4 col-xl-2">
-                        <div class="card stat-card bg-success text-white h-100">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="stat-value" th:text="${fulfilledRequests}">0</div>
-                                        <div class="stat-label">Fulfilled Requests</div>
-                                    </div>
-                                    <div class="stat-icon bg-white bg-opacity-25">
-                                        <i class="fas fa-check-circle"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-4 col-xl-2">
-                        <div class="card stat-card bg-danger text-white h-100">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="stat-value" th:text="${pendingRequests}">0</div>
-                                        <div class="stat-label">Pending Requests</div>
-                                    </div>
-                                    <div class="stat-icon bg-white bg-opacity-25">
-                                        <i class="fas fa-clock"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row g-4 mb-4">
-                    <div class="col-12">
-                        <h3 class="section-header">
-                            <i class="fas fa-bolt me-2"></i>Quick Actions
-                        </h3>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <a href="/admin/hospitals" class="quick-action-btn">
-                                    <div class="d-flex align-items-center">
-                                        <div class="stat-icon bg-danger text-white">
-                                            <i class="fas fa-hospital"></i>
-                                        </div>
-                                        <div>
-                                            <h6 class="mb-0">Add Hospital</h6>
-                                            <small>Register a new partner hospital</small>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                            <div class="col-md-6">
-                                <a href="/admin/users" class="quick-action-btn">
-                                    <div class="d-flex align-items-center">
-                                        <div class="stat-icon bg-warning text-white">
-                                            <i class="fas fa-users"></i>
-                                        </div>
-                                        <div>
-                                            <h6 class="mb-0">Manage Users</h6>
-                                            <small>View and moderate user accounts</small>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row g-4 mb-4">
-                    <div class="col-12">
-                        <h3 class="section-header">
-                            <i class="fas fa-stream me-2"></i>Recent Activity Feed
-                        </h3>
-                        <div class="card shadow-sm">
-                            <div class="card-body p-0">
-                                <div th:if="${recentActivities.empty}" class="text-center py-4">
-                                    <div class="mb-3">
-                                        <i class="fas fa-inbox fa-2x text-muted"></i>
-                                    </div>
-                                    <p class="text-muted mb-0">No recent system activity.</p>
-                                </div>
-                                <div th:unless="${recentActivities.empty}">
-                                    <div class="activity-item" th:each="activity, iter : ${recentActivities}">
-                                        <div class="d-flex align-items-start">
-                                            <div class="activity-icon me-3" th:classappend="${activity.color}">
-                                                <i th:class="${activity.icon}"></i>
-                                            </div>
-                                            <div class="flex-grow-1">
-                                                <h6 class="mb-1" th:text="${activity.title}">New User Registered</h6>
-                                                <p class="text-muted small mb-1" th:text="${activity.description}">John Doe (john@example.com)</p>
-                                                <small class="text-muted" th:text="${#temporals.format(activity.date, 'MMM d, yyyy h:mm a')}">Jan 15, 2024 10:30 AM</small>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <footer class="bg-dark text-white py-4 mt-auto">
-            <div class="container text-center">
-                <p class="mb-0">&copy; 2026 RedHope. All rights reserved.</p>
-            </div>
-        </footer>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        function toggleSidebar() {
-            document.getElementById('adminSidebar').classList.toggle('show');
-            document.getElementById('sidebarOverlay').classList.toggle('show');
-        }
-    </script>
-</body>
-</html>
+<body>
+<header th:replace="~{fragments/ui :: header}"></header>
+<main class="ops">
+<a href="/admin/reports" data-i18n="reports.title" th:text="#{reports.title}"></a> ? <a href="/admin/support" data-i18n="support.title" th:text="#{support.title}"></a>
+<section class="ops-hero">
+<div><span data-i18n="ops.super" th:text="#{ops.super}"></span><h1><span data-i18n="ops.network" th:text="#{ops.network}"></span></h1>
+<span th:text="${adminName}"></span> <time th:if="${stamp}" th:text="|${stamp} MMT|"></time></div>
+<a href="/admin/hospitals"><span data-i18n="ops.manage" th:text="#{ops.manage}"></span> ↗</a>
+<div class="ops-art" data-care-scene>
+  <img src="/images/brand/mark.svg" alt="" width="86" height="100">
+  <canvas aria-hidden="true"></canvas>
+  <button type="button" hidden data-motion-toggle aria-pressed="false"><span data-i18n="public.motion.pause" th:text="#{public.motion.pause}"></span></button>
+</div>
+</section>
+<p role="alert" th:if="${unavailable}"><span data-i18n="ops.error" th:text="#{ops.error}"></span></p>
+<p role="alert" th:if="${unassigned}"><span data-i18n="ops.unassigned" th:text="#{ops.unassigned}"></span></p>
+<th:block th:unless="${unavailable == true or unassigned == true}">
+<form class="ops-filter" method="get">
+<label><span data-i18n="ops.period" th:text="#{ops.period}"></span><select name="range">
+<option value="1" th:selected="${range == 1}" data-i18n="ops.day" th:text="#{ops.day}"></option>
+<option value="7" th:selected="${range == 7}" data-i18n="ops.week" th:text="#{ops.week}"></option>
+<option value="30" th:selected="${range == 30}" data-i18n="ops.month" th:text="#{ops.month}"></option>
+</select></label>
+<label><span data-i18n="ops.region" th:text="#{ops.region}"></span><select name="region"><option value="" data-i18n="ops.all" th:text="#{ops.all}"></option>
+<option th:each="reg : ${regions}" th:selected="${reg == region}" th:text="${reg}"></option></select></label>
+<label><span data-i18n="nav.hospitals" th:text="#{nav.hospitals}"></span><select name="siteId"><option value="" data-i18n="ops.all" th:text="#{ops.all}"></option>
+<option th:each="h : ${sites}" th:value="${h.id}" th:selected="${h.id == siteId}" th:text="|${h.name} · ${h.city}|"></option></select></label>
+<label><span data-i18n="ops.from" th:text="#{ops.from}"></span><input name="from" type="date" th:max="${today}" th:value="${from}"></label>
+<label><span data-i18n="ops.to" th:text="#{ops.to}"></span><input name="to" type="date" th:max="${today}" th:value="${to}"></label>
+<button><span data-i18n="ops.apply" th:text="#{ops.apply}"></span></button><a href="/admin/dashboard"><span data-i18n="ops.clear" th:text="#{ops.clear}"></span></a>
+</form>
+<p role="alert" th:if="${dateError}" data-i18n="ops.invalid" th:text="#{ops.invalid}"></p>
+<h2><span data-i18n="ops.current" th:text="#{ops.current}"></span></h2>
+<div class="ops-stats">
+<a th:href="@{/admin/hospitals(siteId=${siteId},region=${region})}"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 21V4h16v17H4 M9 10h6 M12 7v6 M10 21v-5h4v5"/></svg><span data-i18n="nav.hospitals" th:text="#{nav.hospitals}"></span><strong th:text="${siteCount}"></strong></a>
+<a href="/admin/users"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M3 20a7 6 0 0 1 14 0 M18 5q5 4 0 7 M19 15q3 1 3 5"/></svg><span data-i18n="ops.people" th:text="#{ops.people}"></span><strong th:text="${usersCount}"></strong></a>
+<a href="#work"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M8 5H4v16h16V5h-4 M8 3h8v4H8z M8 12h8 M8 16h6"/></svg><span data-i18n="ops.requests" th:text="#{ops.requests}"></span><strong th:text="${requestCount}"></strong></a>
+<a href="#work"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 5h16v16H4z M8 3v4m8-4v4 M4 10h16 M9 15l2 2 4-4"/></svg><span data-i18n="ops.visits" th:text="#{ops.visits}"></span><strong th:text="${donationCount}"></strong></a>
+<a href="#work"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 2C10 6 5 11 5 15a7 7 0 1 0 14 0c0-4-5-9-7-13z M9 15q0 3 3 3"/></svg><span data-i18n="ops.low" th:text="#{ops.low}"></span><strong th:text="${alerts}"></strong></a>
+<a href="/admin/notification-deliveries"><svg class="ops-icon" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg><span data-i18n="ops.failed" th:text="#{ops.failed}"></span><strong th:text="${failed}"></strong></a>
+</div>
+<div class="ops-grid">
+<section>
+<h2><span data-i18n="ops.trend" th:text="#{ops.trend}"></span> · <span th:text="${#lists.size(days)}"></span> <span data-i18n="ops.days" th:text="#{ops.days}"></span></h2>
+<p class="ops-key"><span data-i18n="u.requests" th:text="#{u.requests}"></span> <b th:text="${requestsTotal}"></b> · <span data-i18n="u.donations" th:text="#{u.donations}"></span> <b th:text="${donationsTotal}"></b></p>
+<div class="ops-bars" aria-hidden="true">
+<div th:each="d : ${days}"><i th:style="|height:${100.0*d.requests/peak}%|"></i><i th:style="|height:${100.0*d.donations/peak}%|"></i></div>
+</div>
+<div class="ops-axis" th:if="${days != null and !days.empty}"><time th:text="${days[0].date}"></time><time th:text="${days[days.size()-1].date}"></time></div>
+<details><summary><span data-i18n="ops.table" th:text="#{ops.table}"></span></summary>
+<table><thead><tr><th><span data-i18n="ops.date" th:text="#{ops.date}"></span></th><th><span data-i18n="u.requests" th:text="#{u.requests}"></span></th><th><span data-i18n="u.donations" th:text="#{u.donations}"></span></th><th><span data-i18n="ops.completed" th:text="#{ops.completed}"></span></th><th><span data-i18n="ops.checked" th:text="#{ops.checked}"></span></th><th th:text="#{ops.overdue}"></th></tr></thead>
+<tbody><tr th:each="d : ${days}"><th th:text="${d.date}"></th><td th:text="${d.requests}"></td><td th:text="${d.donations}"></td><td th:text="${d.completed}"></td><td th:text="${d.checked}"></td></tr></tbody></table></details>
+</section>
+<section><h2><span data-i18n="nav.hospitals" th:text="#{nav.hospitals}"></span></h2>
+<a class="ops-row" th:each="st : ${ {'ACTIVE','PENDING','SUSPENDED'} }" th:href="@{/admin/hospitals(status=${st},siteId=${siteId},region=${region})}">
+<span th:data-i18n="${'status.'+st}" th:text="#{${'status.'+st}}"></span>
+<meter aria-hidden="true" min="0" th:max="${siteCount == 0 ? 1 : siteCount}" th:value="${#ctx.getVariable(st)}"></meter><b th:text="${#ctx.getVariable(st)}"></b></a>
+</section>
+<section id="work"><h2><span data-i18n="ops.work" th:text="#{ops.work}"></span></h2>
+<p th:if="${#lists.isEmpty(work)}"><span data-i18n="ops.empty" th:text="#{ops.empty}"></span></p>
+<table th:unless="${#lists.isEmpty(work)}"><thead><tr><th><span data-i18n="nav.hospitals" th:text="#{nav.hospitals}"></span></th><th><span data-i18n="ops.requests" th:text="#{ops.requests}"></span></th><th><span data-i18n="ops.visits" th:text="#{ops.visits}"></span></th><th><span data-i18n="ops.low" th:text="#{ops.low}"></span></th><th th:text="#{ops.overdue}"></th></tr></thead>
+<tbody><tr th:each="w : ${work}"><th><a th:href="@{/admin/hospitals(siteId=${w.id})}" th:text="${w.name}"></a></th>
+<td th:text="${w.req}"></td><td th:text="${w.don}"></td><td th:text="${w.low_count}"></td><td th:text="${w['overdue']}"></td></tr></tbody></table>
+</section>
+<section th:if="${adminActivity != null}"><h2><a href="/admin/activity" data-i18n="ops.recent" th:text="#{ops.recent}"></a></h2>
+<article th:fragment="entry" th:each="a : ${adminActivity}">
+<strong th:text="|${a.operation} #${a.target_id}|"></strong>
+<span data-i18n="ops.saved" th:text="#{ops.saved}"></span><p th:text="${a.reason}"></p><small th:text="|Admin #${a.actor_id} · ${a.created_at}|"></small>
+</article></section>
+<section><h2><span data-i18n="ops.events" th:text="#{ops.events}"></span></h2>
+<p th:if="${#lists.isEmpty(events)}"><span data-i18n="ops.empty" th:text="#{ops.empty}"></span></p>
+<div class="ops-row" th:each="event : ${events}"><span th:text="${event.operation}"></span><time th:text="${event.stamp}"></time></div>
+</section>
+</div>
+</th:block>
+</main>
+</body></html>

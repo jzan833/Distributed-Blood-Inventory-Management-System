@@ -45,10 +45,16 @@ public class User extends BaseEntity {
     @Column(name = "phone", nullable = false, length = 20)
     private String phone;
 
-    @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "blood_type", nullable = false, length = 20)
+    @Column(name = "blood_type", length = 20)
     private BloodType bloodType;
+
+    @Column(name = "region", length = 100) private String region;
+    @Column(name = "township", length = 100) private String township;
+    public String getRegion() { return region; }
+    public void setRegion(String value) { region=value; }
+    public String getTownship() { return township; }
+    public void setTownship(String value) { township=value; }
 
     @NotBlank
     @Size(max = 100)

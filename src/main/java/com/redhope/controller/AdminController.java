@@ -1,11 +1,9 @@
 package com.redhope.controller;
 
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -17,27 +15,21 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.redhope.entity.BloodDonation;
-import com.redhope.entity.BloodRequest;
 import com.redhope.entity.Hospital;
 import com.redhope.entity.User;
 import com.redhope.enums.BloodType;
 import com.redhope.enums.HospitalStatus;
-import com.redhope.enums.RequestStatus;
 import com.redhope.enums.Role;
-import com.redhope.enums.Urgency;
 import com.redhope.enums.UserStatus;
-import com.redhope.repository.BloodDonationRepository;
-import com.redhope.repository.BloodRequestRepository;
 import com.redhope.repository.HospitalRepository;
 import com.redhope.repository.UserRepository;
-import com.redhope.service.DashboardService;
+import com.redhope.repository.InventoryAdjustmentRepository;
+import com.redhope.service.OperationsService;
 import com.redhope.service.HospitalService;
 import com.redhope.service.UserService;
 
-import org.springframework.beans.factory.annotation.Autowired;
 
-import jakarta.servlet.http.HttpServletRequest;
+
 
 @Controller
 @RequestMapping("/admin")
@@ -45,109 +37,76 @@ public class AdminController {
 
     private final UserRepository userRepository;
     private final HospitalRepository hospitalRepository;
-    private final BloodRequestRepository bloodRequestRepository;
-    private final BloodDonationRepository bloodDonationRepository;
-    private final DashboardService dashboardService;
+    private final OperationsService operations;
     private final HospitalService hospitalService;
     private final UserService userService;
+    private final InventoryAdjustmentRepository inventoryAdjustments;
 
     public AdminController(UserRepository userRepository,
                            HospitalRepository hospitalRepository,
-                           BloodRequestRepository bloodRequestRepository,
-                           BloodDonationRepository bloodDonationRepository,
-                           DashboardService dashboardService,
+                           OperationsService operations,
                            HospitalService hospitalService,
-                           UserService userService) {
+                           UserService userService, InventoryAdjustmentRepository inventoryAdjustments) {
         this.userRepository = userRepository;
         this.hospitalRepository = hospitalRepository;
-        this.bloodRequestRepository = bloodRequestRepository;
-        this.bloodDonationRepository = bloodDonationRepository;
-        this.dashboardService = dashboardService;
+        this.operations = operations;
         this.hospitalService = hospitalService;
         this.userService = userService;
+        this.inventoryAdjustments = inventoryAdjustments;
+    }
+
+    @GetMapping("/reports")
+    public String reports(Model model,
+            @RequestParam(defaultValue="REQUESTS") com.redhope.service.OperationsService.ReportKind kind,
+            @RequestParam(required=false) Long siteId, @RequestParam(required=false) String region,
+            @RequestParam(required=false) java.time.LocalDate from,
+            @RequestParam(required=false) java.time.LocalDate to, @RequestParam(defaultValue="0") int page) {
+        model.addAllAttributes(operations.reports(getCurrentUser(), kind, siteId, region, from, to, page));
+        return "admin/reports";
+    }
+
+    @GetMapping("/activity")
+    public String activity(Model model, @RequestParam(required = false) Long before) {
+        var rows = operations.history(getCurrentUser(), before);
+        model.addAttribute("adminActivity", rows.stream().limit(50).toList());
+        if (rows.size() > 50) model.addAttribute("older", rows.get(49).get("id"));
+        return "admin/activity";
+    }
+
+    @GetMapping("/inventory-adjustments")
+    public String inventoryAdjustments(Model model, @RequestParam(defaultValue = "0") int page) {
+        getCurrentUser();
+        model.addAttribute("adjustments", inventoryAdjustments.findAllByOrderByCreatedAtDescIdDesc(PageRequest.of(Math.max(0, page), 100)));
+        return "admin/inventory-adjustments";
     }
 
     @GetMapping("/dashboard")
-    public String dashboard(Model model) {
+    public String dashboard(Model model,
+            @RequestParam(required=false) java.time.LocalDate from,
+            @RequestParam(required=false) java.time.LocalDate to, @RequestParam(defaultValue = "7") int range,
+            @RequestParam(required = false) Long siteId, @RequestParam(required = false) String region) {
         User admin = getCurrentUser();
-
-        long totalHospitals = dashboardService.getTotalHospitals();
-        long totalUsers = dashboardService.getTotalRegisteredUsers();
-        long totalDonations = dashboardService.getTotalBloodDonations();
-        long totalRequests = dashboardService.getTotalBloodRequests();
-        long fulfilledRequests = dashboardService.getFulfilledRequests();
-        long pendingRequests = dashboardService.getPendingRequestsCount();
-
         model.addAttribute("adminName", admin.getFullName());
-        model.addAttribute("totalHospitals", totalHospitals);
-        model.addAttribute("totalUsers", totalUsers);
-        model.addAttribute("totalDonations", totalDonations);
-        model.addAttribute("totalRequests", totalRequests);
-        model.addAttribute("fulfilledRequests", fulfilledRequests);
-        model.addAttribute("pendingRequests", pendingRequests);
-
-        Pageable pageable = PageRequest.of(0, 5);
-
-        List<User> recentUsers = userRepository.findByRole(Role.ROLE_USER, pageable).getContent();
-        List<Hospital> recentHospitals = hospitalRepository.findAllByOrderByCreatedAtDesc(pageable);
-        List<BloodRequest> recentCriticalRequests = bloodRequestRepository.findTop10ByOrderByRequestedAtDesc().stream()
-                .filter(r -> r.getUrgency() == Urgency.CRITICAL)
-                .limit(5)
-                .collect(Collectors.toList());
-
-        List<Map<String, Object>> activities = new ArrayList<>();
-
-        for (User u : recentUsers) {
-            Map<String, Object> activity = new HashMap<>();
-            activity.put("type", "user_signup");
-            activity.put("title", "New User Registered");
-            activity.put("description", u.getFullName() + " (" + u.getEmail() + ")");
-            activity.put("date", u.getCreatedAt());
-            activity.put("icon", "fas fa-user-plus");
-            activity.put("color", "text-success");
-            activities.add(activity);
+        model.addAttribute("range", range == 30 || range == 1 ? range : 7);
+        try {
+            model.addAllAttributes(operations.network(admin, range, siteId, region,from,to));
+        } catch (org.springframework.dao.DataAccessException unavailable) {
+            model.addAttribute("unavailable", true);
         }
-
-        for (Hospital h : recentHospitals) {
-            Map<String, Object> activity = new HashMap<>();
-            activity.put("type", "hospital_registered");
-            activity.put("title", "New Hospital Registered");
-            activity.put("description", h.getName() + " in " + h.getCity());
-            activity.put("date", h.getCreatedAt());
-            activity.put("icon", "fas fa-hospital");
-            activity.put("color", "text-primary");
-            activities.add(activity);
-        }
-
-        for (BloodRequest br : recentCriticalRequests) {
-            Map<String, Object> activity = new HashMap<>();
-            activity.put("type", "critical_request");
-            activity.put("title", "Critical Blood Request");
-            activity.put("description", br.getBloodType().getDisplayName() + " requested at " + br.getHospital().getName());
-            activity.put("date", br.getRequestedAt());
-            activity.put("icon", "fas fa-exclamation-circle");
-            activity.put("color", "text-danger");
-            activities.add(activity);
-        }
-
-        activities.sort((a, b) -> {
-            LocalDateTime dateA = (LocalDateTime) a.get("date");
-            LocalDateTime dateB = (LocalDateTime) b.get("date");
-            return dateB.compareTo(dateA);
-        });
-
-        model.addAttribute("recentActivities", activities.stream().limit(10).collect(Collectors.toList()));
-
         return "admin/dashboard";
     }
 
     @GetMapping("/hospitals")
     public String hospitals(Model model,
                             @RequestParam(required = false) String city,
+                            @RequestParam(required = false) Long siteId,
+                            @RequestParam(required = false) String region,
                             @RequestParam(required = false) String status) {
         User admin = getCurrentUser();
 
-        List<Hospital> hospitals = hospitalService.getAllHospitals();
+        List<Hospital> hospitals = hospitalService.getAllHospitals().stream()
+                .filter(h -> siteId == null || siteId.equals(h.getId()))
+                .filter(h -> region == null || region.isBlank() || region.equals(h.getRegion())).toList();
 
         if (city != null && !city.trim().isEmpty()) {
             String cityFilter = city.trim().toLowerCase();
@@ -182,7 +141,7 @@ public class AdminController {
     }
 
     @PostMapping("/hospitals")
-    public String createHospital(@RequestParam String name,
+    public String createHospital(@org.springframework.web.bind.annotation.ModelAttribute HospitalService.Listing listing, @RequestParam String name,
                                  @RequestParam String city,
                                  @RequestParam String address,
                                  @RequestParam String contactEmail,
@@ -193,26 +152,39 @@ public class AdminController {
                                  RedirectAttributes redirectAttributes) {
         try {
             User admin = getCurrentUser();
-            hospitalService.createHospital(name, city, address, contactEmail, contactPhone,
-                    adminUsername, adminEmail, tempPassword, admin);
-            redirectAttributes.addFlashAttribute("successMessage", "Hospital registered successfully.");
+            hospitalService.registerHospital(name, city, address, contactEmail, contactPhone,
+                    adminUsername, adminEmail, tempPassword, admin, listing);
+            redirectAttributes.addFlashAttribute("successMessage", "Hospital registered. The admin can request a new setup link through password reset if the email does not arrive.");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/admin/hospitals";
     }
 
+    @PostMapping("/hospitals/{id}/connect")
+    public String connect(@PathVariable long id, @RequestParam String email,
+                          @RequestParam String reference, RedirectAttributes flash) {
+        try {
+            hospitalService.connectPending(id,email,reference,getCurrentUser());
+            flash.addFlashAttribute("successMessage","Hospital connected. Setup email queued.");
+        } catch (IllegalArgumentException ex) {
+            flash.addFlashAttribute("errorMessage",ex.getMessage());
+        }
+        return "redirect:/admin/hospitals";
+    }
+
     @PostMapping("/hospitals/{id}/edit")
-    public String updateHospital(@PathVariable Long id,
+    public String updateHospital(@PathVariable Long id, @RequestParam String reason,
                                  @RequestParam String name,
                                  @RequestParam String city,
                                  @RequestParam String address,
                                  @RequestParam String contactEmail,
                                  @RequestParam String contactPhone,
+                                 @RequestParam(required = false) String photoData,
                                  RedirectAttributes redirectAttributes) {
         try {
             User admin = getCurrentUser();
-            hospitalService.updateHospital(id, name, city, address, contactEmail, contactPhone, admin);
+            hospitalService.updateProfile(id, name, city, address, contactEmail, contactPhone, admin, photoData, reason);
             redirectAttributes.addFlashAttribute("successMessage", "Hospital updated successfully.");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
@@ -221,11 +193,11 @@ public class AdminController {
     }
 
     @PostMapping("/hospitals/{id}/suspend")
-    public String suspendHospital(@PathVariable Long id,
+    public String suspendHospital(@PathVariable Long id, @RequestParam String reason,
                                   RedirectAttributes redirectAttributes) {
         try {
             User admin = getCurrentUser();
-            Hospital hospital = hospitalService.toggleHospitalStatus(id, admin);
+            Hospital hospital = hospitalService.toggleHospitalStatus(id, admin, reason);
             String message = hospital.getStatus() == HospitalStatus.SUSPENDED
                     ? "Hospital suspended successfully."
                     : "Hospital activated successfully.";
@@ -261,19 +233,11 @@ public class AdminController {
     @PostMapping("/users/{id}/ban")
     public String banUser(@PathVariable Long id,
                           RedirectAttributes redirectAttributes,
-                          HttpServletRequest request) {
+                          @RequestParam String reason) {
         try {
             User admin = getCurrentUser();
-            User user = userService.getUserById(id)
-                    .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + id));
-
-            if (user.getStatus() == UserStatus.BANNED) {
-                userService.unbanUser(id);
-                redirectAttributes.addFlashAttribute("successMessage", "User unbanned successfully.");
-            } else {
-                userService.banUser(id);
-                redirectAttributes.addFlashAttribute("successMessage", "User banned successfully.");
-            }
+            UserStatus status = operations.changeAccount(admin, id, reason);
+            redirectAttributes.addFlashAttribute("successMessage", "Account status: " + status);
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }

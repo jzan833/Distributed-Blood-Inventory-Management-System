@@ -15,13 +15,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.redhope.dto.EligibilityDTO;
-import com.redhope.dto.RecentActivityDTO;
-import com.redhope.dto.StepperStatusDTO;
 import com.redhope.dto.UrgentNeedDTO;
 import com.redhope.dto.request.BloodRequestDTO;
 import com.redhope.dto.request.DonationDTO;
 import com.redhope.entity.BloodRequest;
-import com.redhope.entity.Hospital;
 import com.redhope.entity.User;
 import com.redhope.enums.BloodType;
 import com.redhope.repository.UserRepository;
@@ -55,16 +52,12 @@ public class UserController {
 
         EligibilityDTO eligibility = dashboardService.getEligibility(user);
         List<UrgentNeedDTO> urgentNeeds = dashboardService.getUrgentNeeds(user);
-        List<RecentActivityDTO> recentActivity = dashboardService.getRecentActivity(user);
-        StepperStatusDTO stepper = dashboardService.getStatusStepperData(user);
 
         model.addAttribute("userName", user.getFullName());
-        model.addAttribute("bloodType", user.getBloodType().getDisplayName());
+        model.addAttribute("bloodType", user.getBloodType()==null?"Unspecified / မသိသေးပါ":user.getBloodType().getDisplayName());
         model.addAttribute("bloodTypeClass", getBloodTypeCssClass(user.getBloodType()));
         model.addAttribute("eligibility", eligibility);
         model.addAttribute("urgentNeeds", urgentNeeds);
-        model.addAttribute("recentActivity", recentActivity);
-        model.addAttribute("stepper", stepper);
 
         return "user/dashboard";
     }
@@ -73,15 +66,18 @@ public class UserController {
     public String requestBloodForm(Model model) {
         try {
             User user = getCurrentUser();
-            List<Hospital> hospitals = bloodRequestService.getActiveHospitals();
+            var hospitals = bloodRequestService.applicationDestinations();
             BloodRequestDTO dto = new BloodRequestDTO();
-            dto.setBloodType(user.getBloodType().name());
+            if (user.getBloodType()!=null) dto.setBloodType(user.getBloodType().name());
+            dto.setContactPhone(user.getPhone());
+            dto.setUrgency("NORMAL");
 
+            model.addAttribute("syntheticEvidenceEnabled", bloodRequestService.isSyntheticEvidenceEnabled());
             model.addAttribute("bloodRequestDTO", dto);
             model.addAttribute("hospitals", hospitals);
             model.addAttribute("bloodTypes", BloodType.values());
             model.addAttribute("urgencies", com.redhope.enums.Urgency.values());
-            model.addAttribute("userBloodType", user.getBloodType().getDisplayName());
+            model.addAttribute("userBloodType", user.getBloodType()==null?"Unspecified":user.getBloodType().getDisplayName());
             model.addAttribute("userName", user.getFullName());
             return "user/request-blood";
         } catch (Exception e) {
@@ -98,10 +94,11 @@ public class UserController {
                                      RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             User user = getCurrentUser();
-            model.addAttribute("hospitals", bloodRequestService.getActiveHospitals());
+            model.addAttribute("syntheticEvidenceEnabled", bloodRequestService.isSyntheticEvidenceEnabled());
+            model.addAttribute("hospitals", bloodRequestService.applicationDestinations());
             model.addAttribute("bloodTypes", BloodType.values());
             model.addAttribute("urgencies", com.redhope.enums.Urgency.values());
-            model.addAttribute("userBloodType", user.getBloodType().getDisplayName());
+            model.addAttribute("userBloodType", user.getBloodType()==null?"Unspecified":user.getBloodType().getDisplayName());
             model.addAttribute("userName", user.getFullName());
             return "user/request-blood";
         }
@@ -109,23 +106,18 @@ public class UserController {
         User user = getCurrentUser();
 
         try {
-            BloodRequest savedRequest = bloodRequestService.createBloodRequest(bloodRequestDTO, user);
+            BloodRequest savedRequest = bloodRequestService.submitDirectoryRequest(bloodRequestDTO, user);
             redirectAttributes.addFlashAttribute("successMessage",
-                    "Your blood request has been submitted successfully! Status: PENDING - A hospital administrator will review your request.");
+                    "Your blood request is pending hospital confirmation.");
 
-            if (savedRequest.getUrgency() == com.redhope.enums.Urgency.CRITICAL) {
-                redirectAttributes.addFlashAttribute("broadcastMessage",
-                        "This is a CRITICAL request with zero stock at the selected hospital. " +
-                        "An urgent broadcast has been triggered to all eligible donors in your city.");
-            }
-
-            return "redirect:/user/history";
+            return "redirect:/user/requests/" + savedRequest.getId();
         } catch (IllegalArgumentException e) {
             model.addAttribute("errorMessage", e.getMessage());
-            model.addAttribute("hospitals", bloodRequestService.getActiveHospitals());
+            model.addAttribute("syntheticEvidenceEnabled", bloodRequestService.isSyntheticEvidenceEnabled());
+            model.addAttribute("hospitals", bloodRequestService.applicationDestinations());
             model.addAttribute("bloodTypes", BloodType.values());
             model.addAttribute("urgencies", com.redhope.enums.Urgency.values());
-            model.addAttribute("userBloodType", user.getBloodType().getDisplayName());
+            model.addAttribute("userBloodType", user.getBloodType()==null?"Unspecified":user.getBloodType().getDisplayName());
             model.addAttribute("userName", user.getFullName());
             return "user/request-blood";
         }
@@ -136,7 +128,7 @@ public class UserController {
         try {
             User user = getCurrentUser();
             EligibilityDTO eligibility = dashboardService.getEligibility(user);
-            List<Hospital> hospitals = bloodRequestService.getActiveHospitals();
+            var hospitals = bloodRequestService.applicationDestinations();
             DonationDTO dto = new DonationDTO();
 
             model.addAttribute("userName", user.getFullName());
@@ -160,22 +152,24 @@ public class UserController {
             User user = getCurrentUser();
             model.addAttribute("userName", user.getFullName());
             model.addAttribute("eligibility", dashboardService.getEligibility(user));
-            model.addAttribute("hospitals", bloodRequestService.getActiveHospitals());
+            model.addAttribute("syntheticEvidenceEnabled", bloodRequestService.isSyntheticEvidenceEnabled());
+            model.addAttribute("hospitals", bloodRequestService.applicationDestinations());
             return "user/donate-blood";
         }
 
         User user = getCurrentUser();
 
         try {
-            donationService.createDonation(donationDTO, user);
+            BloodDonation submitted = donationService.submitDirectoryDonation(donationDTO, user);
             redirectAttributes.addFlashAttribute("successMessage",
-                    "Your donation appointment has been scheduled successfully! Status: PENDING - A hospital administrator will review your appointment.");
-            return "redirect:/user/history";
+                    "Your donation application is pending hospital confirmation.");
+            return "redirect:/user/donations/" + submitted.getId();
         } catch (IllegalArgumentException e) {
             model.addAttribute("errorMessage", e.getMessage());
             model.addAttribute("userName", user.getFullName());
             model.addAttribute("eligibility", dashboardService.getEligibility(user));
-            model.addAttribute("hospitals", bloodRequestService.getActiveHospitals());
+            model.addAttribute("syntheticEvidenceEnabled", bloodRequestService.isSyntheticEvidenceEnabled());
+            model.addAttribute("hospitals", bloodRequestService.applicationDestinations());
             return "user/donate-blood";
         }
     }
@@ -200,6 +194,7 @@ public class UserController {
     }
 
     private String getBloodTypeCssClass(BloodType bloodType) {
+        if (bloodType==null) return "bg-secondary";
         switch (bloodType) {
             case O_POSITIVE:
             case O_NEGATIVE:

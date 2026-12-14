@@ -1,0 +1,70 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title th:text="#{xfer.title}"></title>
+<th:block th:replace="~{fragments/ui :: head}"></th:block>
+<link rel="stylesheet" href="/css/transfers.css">
+</head>
+<body>
+<main class="transfers">
+<a href="/hospital/dashboard" th:text="#{nav.dashboard}"></a>
+<h1 th:text="#{xfer.title}"></h1>
+<p role="alert" th:if="${invalidTransfer}" th:text="#{xfer.error}"></p>
+<section>
+<h2 th:text="#{xfer.start}"></h2>
+<form method="post" th:action="@{/hospital/transfers}">
+<label><span th:text="#{xfer.send}"></span> <select name="sender" required>
+<option value="" th:text="#{xfer.pick}"></option>
+<option th:each="h : ${sites}" th:if="${h.id != site}" th:value="${h.id}" th:text="|${h.name} · ${h.city} (#${h.id})|"></option>
+</select></label>
+<label><span th:text="#{xfer.type}"></span> <select name="type"><option th:each="bt : ${types}" th:value="${bt.name()}" th:text="${bt.displayName}"></option></select></label>
+<label><span th:text="#{xfer.units}"></span> <input type="number" name="units" min="1" required></label>
+<button th:text="#{xfer.REQUEST}"></button>
+</form>
+</section>
+<article th:each="t : ${transfers}" th:with="sending=${site == t.sender},s=${t.state}">
+<h2 th:text="|#${t.id} · ${t.type.displayName} × ${t.units} · ${#messages.msg('status.' + s)}|"></h2>
+<p th:text="|#{xfer.sender} #${t.sender} → #{xfer.receiver} #${t.receiver} · #{xfer.site} #${site}|"></p>
+<ol>
+<li th:each="e : ${events[t.id]}">
+<span th:text="|${e.created_at} · #${e.hospital_id} · ${#messages.msg('xfer.' + e.operation)} · #{xfer.stock} ${e.stock_delta}|"></span>
+<span th:if="${e['quantity'] != null}" th:text="| · #{xfer.units} ${e['quantity']}|"></span>
+<span th:if="${e['choice'] != null}" th:text="| · #{xfer.owner} #${e['choice']}|"></span>
+<span th:text="${e['note']}"></span>
+</li>
+</ol>
+<form method="post" th:action="@{/hospital/transfers/{id}(id=${t.id})}">
+<input type="hidden" name="revision" th:value="${t.revision}">
+<button name="action" value="APPROVE" th:if="${sending and s == 'REQUESTED'}" th:text="#{xfer.APPROVE}"></button>
+<button name="action" value="SHIP" th:if="${sending and s == 'APPROVED'}" th:text="#{xfer.SHIP}"></button>
+<button name="action" value="CANCEL" th:if="${s == 'REQUESTED' or s == 'APPROVED'}" th:text="#{xfer.CANCEL}"></button>
+<th:block th:if="${sending and s == 'CANCEL_PENDING'}">
+<label><span th:text="#{xfer.notes}"></span> <input name="note" maxlength="500" required></label>
+<button name="action" value="CONFIRM_CANCEL" th:text="#{xfer.CONFIRM_CANCEL}"></button>
+</th:block>
+<th:block th:if="${s == 'SHIPPED' or s == 'RECEIVED'}">
+<label th:if="${!sending and s == 'SHIPPED'}"><span th:text="#{xfer.actual}"></span> <input name="quantity" type="number" min="0"></label>
+<button name="action" value="RECEIVE" th:if="${!sending and s == 'SHIPPED'}" th:text="#{xfer.RECEIVE}"></button>
+<label><span th:text="#{xfer.loss}"></span> <input name="note" maxlength="500"></label>
+<button name="action" value="REPORT" th:text="#{xfer.REPORT}"></button>
+</th:block>
+<th:block th:if="${s == 'ISSUE'}">
+<label><span th:text="#{xfer.review}"></span> <input name="note" maxlength="500" required></label>
+<label><span th:text="#{xfer.owner}"></span> <select name="choice" required>
+<option value="" th:text="#{xfer.pickOwner}"></option>
+<option th:value="${t.sender}" th:text="|#{xfer.sender} #${t.sender}|"></option>
+<option th:value="${t.receiver}" th:text="|#{xfer.receiver} #${t.receiver}|"></option>
+</select></label>
+<button name="action" value="REVIEW" th:text="#{xfer.REVIEW}"></button>
+</th:block>
+</form>
+<form th:if="${s == 'ISSUE' and t.agreed(site)}" method="post" th:action="@{/hospital/transfers/{id}(id=${t.id})}">
+<input type="hidden" name="revision" th:value="${t.revision}">
+<label><span th:text="#{xfer.delta}"></span> <input name="quantity" type="number" required></label>
+<label><span th:text="#{xfer.reason}"></span> <input name="note" maxlength="500" required></label>
+<button name="action" value="ADJUST" th:text="#{xfer.ADJUST}"></button>
+</form>
+</article>
+</main>
+</body></html>

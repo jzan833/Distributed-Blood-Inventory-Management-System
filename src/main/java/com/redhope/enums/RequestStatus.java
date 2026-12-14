@@ -5,6 +5,7 @@ package com.redhope.enums;
  */
 public enum RequestStatus {
     PENDING("Pending Review"),
+    INFORMATION_REQUESTED("Additional information requested"),
     APPROVED("Approved"),
     REJECTED("Rejected"),
     COMPLETED("Completed — Blood Collected"),

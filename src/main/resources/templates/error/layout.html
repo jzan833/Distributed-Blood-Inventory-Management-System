@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<main th:fragment="page(code, title, description, showLogin)" id="main-content" class="rh-error-main">
+    <article class="rh-error-card" aria-labelledby="rh-error-title">
+        <div class="rh-error-art" aria-hidden="true">
+            <div class="rh-error-mark"><img src="/images/brand/mark.svg" width="76" height="86" alt=""></div>
+        </div>
+        <div class="rh-error-copy">
+            <p class="rh-error-code" th:text="${code}">404</p>
+            <h1 id="rh-error-title" th:text="${title}">Page not found</h1>
+            <p class="rh-error-description" th:text="${description}">The requested page could not be found.</p>
+            <div class="rh-error-actions">
+                <a class="rh-error-button primary" href="/" th:text="#{legacy.82bc39f68192}">Go home</a>
+                <a class="rh-error-button secondary" th:if="${showLogin}" href="/login" th:text="#{legacy.9d6322c1f4d9}">Login</a>
+            </div>
+        </div>
+    </article>
+</main>
+</body>
+</html>

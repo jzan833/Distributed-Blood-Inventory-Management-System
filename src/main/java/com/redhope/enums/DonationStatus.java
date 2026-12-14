@@ -5,6 +5,8 @@ package com.redhope.enums;
  */
 public enum DonationStatus {
     PENDING("Pending Review"),
+    INFORMATION_REQUESTED("More Information Requested"),
+    ALTERNATIVE_PROPOSED("Alternative Awaiting Donor Acceptance"),
     APPROVED("Appointment Approved"),
     REJECTED("Appointment Rejected"),
     COMPLETED("Completed — Donation Recorded"),

@@ -1,6 +1,7 @@
 package com.redhope.handler;
 
 import com.redhope.enums.Role;
+import com.redhope.service.AuthenticatedAccount;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -16,6 +17,10 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                                         Authentication authentication) throws IOException, ServletException {
+        if (!(authentication.getPrincipal() instanceof AuthenticatedAccount account)) {
+            throw new ServletException("Unexpected authenticated principal");
+        }
+        request.getSession().setAttribute("REDHOPE_CREDENTIAL_VERSION", account.credentialVersion());
         String redirectUrl = determineTargetUrl(authentication);
         response.sendRedirect(redirectUrl);
     }

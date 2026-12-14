@@ -11,7 +11,8 @@ import java.time.LocalDateTime;
  * Each hospital has exactly 8 rows (one per blood type).
  */
 @Entity
-@Table(name = "blood_inventory")
+@Table(name = "blood_inventory", uniqueConstraints =
+        @UniqueConstraint(name = "uq_inventory_hospital_type", columnNames = {"hospital_id", "blood_type"}))
 public class BloodInventory extends BaseEntity {
 
     @NotNull
@@ -28,20 +29,28 @@ public class BloodInventory extends BaseEntity {
     @Column(name = "units_available", nullable = false)
     private int unitsAvailable = 0;
 
+    @Min(0) @Column(name = "units_reserved", nullable = false)
+    private int unitsReserved = 0;
+
+    @Column(name = "confirmed_at")
+    private LocalDateTime confirmedAt;
+
     @Min(0)
     @Column(name = "low_stock_threshold", nullable = false)
     private int lowStockThreshold = 5;
 
-    @Column(name = "last_updated", nullable = false, updatable = false)
+    @Column(name = "last_updated", nullable = false)
     private LocalDateTime lastUpdated = LocalDateTime.now();
 
     @PrePersist
     protected void onCreate() {
+        super.onCreate();
         this.lastUpdated = LocalDateTime.now();
     }
 
     @PreUpdate
     protected void onUpdate() {
+        super.onUpdate();
         this.lastUpdated = LocalDateTime.now();
     }
 
@@ -70,6 +79,11 @@ public class BloodInventory extends BaseEntity {
     public void setUnitsAvailable(int unitsAvailable) {
         this.unitsAvailable = unitsAvailable;
     }
+
+    public int getUnitsReserved() { return unitsReserved; }
+    public void setUnitsReserved(int value) { unitsReserved = value; }
+    public LocalDateTime getConfirmedAt() { return confirmedAt; }
+    public void setConfirmedAt(LocalDateTime value) { confirmedAt = value; }
 
     public int getLowStockThreshold() {
         return lowStockThreshold;

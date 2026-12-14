@@ -1,0 +1,27 @@
+/* Original procedural Care Connection: heart ribbons, light nodes and hospital tiles. */
+const hosts=[...document.querySelectorAll('[data-care-scene]')];
+if(hosts.length){
+  // Import only on home/account routes containing a scene; photos stay available on failure.
+  import('/vendor/three/three.module.js').then(THREE=>hosts.forEach(host=>{
+    let renderer;try{renderer=new THREE.WebGLRenderer({canvas:host.querySelector('canvas'),alpha:true,antialias:true,powerPreference:'low-power'});}catch{return;}
+    renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
+    const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,640/540,.1,100);camera.position.set(0,.15,9);
+    const group=new THREE.Group();scene.add(group);scene.add(new THREE.HemisphereLight(0xffe7f0,0x3b0020,3));const light=new THREE.DirectionalLight(0xfff3df,4);light.position.set(2,3,4);scene.add(light);const rim=new THREE.PointLight(0x67e8f9,35);rim.position.set(-3,1,2);scene.add(rim);
+    const materials=[new THREE.MeshPhysicalMaterial({color:0xf04e78,metalness:.55,roughness:.22,clearcoat:1,side:THREE.DoubleSide}),new THREE.MeshPhysicalMaterial({color:0xffcf97,metalness:.65,roughness:.19,clearcoat:1,side:THREE.DoubleSide})];
+    const points=[];for(let i=0;i<=180;i++){const t=i/180*Math.PI*2;points.push(new THREE.Vector3(16*Math.sin(t)**3/10,(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/10,Math.sin(t*2)*.22));}
+    const curve=new THREE.CatmullRomCurve3(points,true);const shape=new THREE.Shape();shape.moveTo(-.13,-.04);shape.lineTo(.13,-.04);shape.lineTo(.13,.04);shape.lineTo(-.13,.04);shape.closePath();
+    const heart=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{steps:180,bevelEnabled:false,extrudePath:curve}),materials[0]);group.add(heart);
+    const second=heart.clone();second.material=materials[1];second.scale.setScalar(.83);second.rotation.y=.42;second.position.z=.28;group.add(second);
+    const orbit=new THREE.Group();group.add(orbit);const geometry=new THREE.SphereGeometry(.075,12,10),nodeMat=new THREE.MeshStandardMaterial({color:0x9af2f7,emissive:0x195964,metalness:.3,roughness:.3});for(let i=0;i<14;i++){const t=i/14*Math.PI*2,node=new THREE.Mesh(geometry,nodeMat);node.position.set(Math.cos(t)*2.3,Math.sin(t)*1.85,Math.sin(t*3)*.65);orbit.add(node);}
+    const tileGeometry=new THREE.BoxGeometry(.65,.65,.15),tileMat=new THREE.MeshStandardMaterial({color:0xffe5ed,metalness:.2,roughness:.3}),crossMat=new THREE.MeshStandardMaterial({color:0xb51648});for(const [x,y,z]of [[-2,-.7,.5],[1.95,.9,-.3]]){const tile=new THREE.Group();tile.add(new THREE.Mesh(tileGeometry,tileMat));const h=new THREE.Mesh(new THREE.BoxGeometry(.36,.10,.03),crossMat);h.position.z=.09;tile.add(h);const v=new THREE.Mesh(new THREE.BoxGeometry(.10,.36,.03),crossMat);v.position.z=.09;tile.add(v);tile.position.set(x,y,z);tile.rotation.z=x*.09;group.add(tile);}
+    group.rotation.set(.03,-.2,-.12);let visible=true,paused=false,frame=0,last=0,disposed=false;const reduced=matchMedia('(prefers-reduced-motion:reduce)'),button=host.querySelector('[data-motion-toggle]');button.hidden=false;
+    const render=time=>{frame=0;if(disposed)return;if(!paused&&!reduced.matches){const t=time*.00025;group.rotation.y=Math.sin(t)*.25-.15;group.position.y=Math.sin(t*1.5)*.09;orbit.rotation.z=t*.18;}renderer.render(scene,camera);last=time;if(visible&&!document.hidden&&!paused&&!reduced.matches)frame=requestAnimationFrame(render);};
+    const refresh=()=>{if(frame)cancelAnimationFrame(frame);frame=0;render(last||performance.now());};
+    const resize=new ResizeObserver(()=>{const r=host.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();refresh();});resize.observe(host);
+    const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)refresh();else if(frame){cancelAnimationFrame(frame);frame=0;}});observer.observe(host);
+    const onVisibility=()=>{if(!document.hidden)refresh();else if(frame){cancelAnimationFrame(frame);frame=0;}};document.addEventListener('visibilitychange',onVisibility);reduced.addEventListener('change',refresh);
+    button.addEventListener('click',()=>{paused=!paused;button.setAttribute('aria-pressed',String(paused));const span=button.querySelector('[data-i18n]');const prefix=document.body.classList.contains('rh-user')?'u.motion.':'public.motion.';span.dataset.i18n=prefix+(paused?'resume':'pause');span.textContent=window.redhopeText?.(span.dataset.i18n,paused?'Resume motion':'Pause motion',paused?'လှုပ်ရှားမှု ဆက်ရန်':'လှုပ်ရှားမှု ရပ်ရန်')||span.textContent;refresh();});
+    host.querySelector('canvas').addEventListener('webglcontextlost',event=>{event.preventDefault();host.dataset.ready='false';if(frame)cancelAnimationFrame(frame);button.hidden=true;});
+    const cleanup=()=>{disposed=true;if(frame)cancelAnimationFrame(frame);resize.disconnect();observer.disconnect();document.removeEventListener('visibilitychange',onVisibility);reduced.removeEventListener('change',refresh);const geometries=new Set(),mats=new Set();scene.traverse(obj=>{if(obj.geometry)geometries.add(obj.geometry);for(const mat of Array.isArray(obj.material)?obj.material:[obj.material])if(mat)mats.add(mat);});geometries.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());renderer.dispose();};addEventListener('pagehide',event=>{if(!event.persisted)cleanup();},{once:true});render(performance.now());host.dataset.ready='true';
+  })).catch(()=>{});
+}

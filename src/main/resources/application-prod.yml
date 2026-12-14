@@ -1,0 +1,29 @@
+# The Render image selects prod, which includes v2. Keep secrets in Render.
+server:
+  port: ${PORT:8080}
+  servlet:
+    session:
+      cookie:
+        secure: true
+redhope:
+  public-base-url: https://redhope.site
+  notifications:
+    account-key: ${REDHOPE_NOTIFICATIONS_ACCOUNT_KEY}
+spring:
+  datasource:
+    url: jdbc:mariadb://mysql-redhope-redhope.c.aivencloud.com:14302/defaultdb?sslMode=REQUIRED
+    username: avnadmin
+    password: ${DB_PASSWORD}
+    hikari:
+      minimum-idle: 1
+  mail:
+    host: live.smtp.mailtrap.io
+    username: api
+    password: ${MAIL_PASSWORD}
+    from:
+      address: ${MAIL_FROM:no-reply@redhope.site}
+logging:
+  level:
+    com.redhope: WARN
+    org.springframework.security: WARN
+    org.hibernate: WARN

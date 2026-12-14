@@ -17,6 +17,13 @@ import jakarta.validation.constraints.NotNull;
 @Table(name = "hospitals")
 public class Hospital extends BaseEntity {
 
+    @Column(name = "region", length = 100) private String region;
+    @Column(name = "township", length = 100) private String township;
+    public String getRegion() { return region; }
+    public void setRegion(String value) { region=value; }
+    public String getTownship() { return township; }
+    public void setTownship(String value) { township=value; }
+
     @NotBlank
     @Column(name = "name", nullable = false, length = 255)
     private String name;
@@ -29,12 +36,11 @@ public class Hospital extends BaseEntity {
     @Column(name = "address", nullable = false, length = 500)
     private String address;
 
-    @NotBlank
-    @Column(name = "contact_email", nullable = false, length = 255)
+    @Column(name = "contact_email", length = 255)
     private String contactEmail;
 
     @NotBlank
-    @Column(name = "contact_phone", nullable = false, length = 20)
+    @Column(name = "contact_phone", nullable = false, length = 30)
     private String contactPhone;
 
     @NotNull

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title data-i18n="legacy.30f1a1df4937" th:text="#{legacy.30f1a1df4937}">Request progress - RedHope</title><link th:unless="${userExperience == true}" rel="stylesheet" href="/css/main.css">
+<style>body:not(.rh-user) main{max-width:850px;margin:auto;padding:1rem}body:not(.rh-user) section{margin:1rem 0;padding:1rem;border:1px solid #ddd}body:not(.rh-user) label{display:block;margin:.5rem 0}body:not(.rh-user) input,body:not(.rh-user) textarea,body:not(.rh-user) select{max-width:100%;padding:.5rem}body:not(.rh-user) table{width:100%}body:not(.rh-user) td,body:not(.rh-user) th{text-align:left;padding:.5rem;overflow-wrap:anywhere}body:not(.rh-user) .notice{color:#a21b2b}</style><th:block th:replace="~{fragments/ui :: head}"></th:block>
+<link th:if="${userExperience == true}" rel="stylesheet" href="/css/user-details.css">
+</head>
+<body th:class="${userExperience == true ? 'rh-user' : ''}"><header th:replace="~{fragments/ui :: header}"></header><main id="main-content">
+<th:block th:if="${userExperience == true}"><a th:replace="~{fragments/user-detail :: back}"></a></th:block>
+<a th:unless="${userExperience == true}" th:href="${hospitalAdmin ? '/hospital/requests' : '/user/history'}"><span data-i18n="legacy.76900f1bfd16" th:text="#{legacy.76900f1bfd16}">Back / နောက်သို့</span></a>
+<h1><span data-i18n="legacy.30f1a1df4937" th:text="#{legacy.30f1a1df4937}">Request progress / တောင်းခံမှုအခြေအနေ</span></h1>
+<p th:if="${errorMessage}" class="notice" role="alert" th:text="${errorMessage}"></p><p role="status" th:if="${successMessage}" th:text="${successMessage}"></p>
+<div class="u-detail-summary u-panel" th:if="${userExperience == true}">
+  <div class="u-detail-reference">
+    <svg th:replace="~{fragments/user :: icon('request')}"></svg>
+    <strong><span data-i18n="kind.REQUEST" th:text="#{kind.REQUEST}"></span> #<span th:text="${request.id}"></span></strong>
+    <span th:replace="~{fragments/user :: requestStatus(${request})}"></span>
+  </div>
+  <div th:replace="~{fragments/user-detail :: hospital(${request.hospital})}"></div>
+  <dl class="u-detail-facts">
+    <div>
+      <dt data-i18n="form.blood" th:text="#{form.blood}"></dt>
+      <dd th:if="${request.bloodType != null}" class="u-detail-blood" th:text="${request.bloodType.displayName}"></dd>
+      <dd th:if="${request.bloodType == null}" data-i18n="u.unset" th:text="#{u.unset}"></dd>
+    </div>
+    <div>
+      <dt data-i18n="form.quantity" th:text="#{form.quantity}"></dt>
+      <dd th:text="${request.quantity}"></dd>
+    </div>
+    <div th:if="${request.neededDate != null}">
+      <dt data-i18n="form.date" th:text="#{form.date}"></dt>
+      <dd><time th:datetime="${request.neededDate}" th:text="${request.neededDate}"></time></dd>
+    </div>
+  </dl>
+  <p th:if="${request.cancellationRequested}" class="u-next-step" data-i18n="legacy.ed819797ae13" th:text="#{legacy.ed819797ae13}"></p>
+  <p th:unless="${request.cancellationRequested and request.status.name() != 'INFORMATION_REQUESTED'}" class="u-next-step" th:switch="${request.status.name()}">
+    <span th:case="'PENDING'" data-i18n="legacy.f8b89d8f1d2c" th:text="#{legacy.f8b89d8f1d2c}"></span>
+    <span th:case="'INFORMATION_REQUESTED'" data-i18n="legacy.475a47b77114" th:text="#{legacy.475a47b77114}"></span>
+    <span th:case="'APPROVED'" data-i18n="legacy.a6a6f0b12440" th:text="#{legacy.a6a6f0b12440}"></span>
+    <span th:case="'COMPLETED'" data-i18n="action.COMPLETED" th:text="#{action.COMPLETED}"></span>
+    <span th:case="*" data-i18n="legacy.e679f177412f" th:text="#{legacy.e679f177412f}"></span>
+  </p>
+</div>
+
+<section class="u-detail-actions" th:if="${!hospitalAdmin and (request.status.name() == 'INFORMATION_REQUESTED' or (!request.cancellationRequested and (request.status.name() == 'PENDING' or request.status.name() == 'APPROVED')))}">
+  <h2 data-i18n="u.next.action" th:text="#{u.next.action}"></h2>
+<form th:if="${request.status.name() == 'INFORMATION_REQUESTED'}" th:action="@{/user/requests/{id}/respond(id=${request.id})}" method="post">
+<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><label><span data-i18n="legacy.a42f24143514" th:text="#{legacy.a42f24143514}">Additional information</span><textarea name="reason" required maxlength="2000"></textarea></label>
+<label th:if="${syntheticEvidenceEnabled}"><input type="checkbox" name="syntheticEvidence" value="true"><span data-i18n="legacy.cde016e148b2" th:text="#{legacy.cde016e148b2}">Attach generated synthetic test evidence</span></label><button data-i18n="legacy.2b35561bb791" th:text="#{legacy.2b35561bb791}">Submit response</button></form>
+  <details th:unless="${request.cancellationRequested}">
+    <summary data-i18n="u.cancellation" th:text="#{u.cancellation}"></summary>
+    <form th:action="@{/user/requests/{id}/cancel(id=${request.id})}" method="post">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label><span data-i18n="legacy.186022c788ea" th:text="#{legacy.186022c788ea}"></span>
+        <textarea name="reason" required maxlength="2000"></textarea>
+      </label>
+      <p class="u-muted" data-i18n="legacy.a9fd92abf268" th:text="#{legacy.a9fd92abf268}"></p>
+      <button data-i18n="legacy.69cfc1fe38dd" th:text="#{legacy.69cfc1fe38dd}"></button>
+    </form>
+  </details>
+</section>
+
+<section>
+<th:block th:unless="${userExperience == true}">
+<h2 th:data-i18n="${'status.'+request.status.name()}" th:text="#{${'status.'+request.status.name()}}"></h2>
+<p th:if="${request.cancellationRequested}" class="notice"><span data-i18n="legacy.ed819797ae13" th:text="#{legacy.ed819797ae13}">Cancellation awaiting hospital review. Reserved stock is still held.</span></p>
+</th:block>
+<details th:open="${hospitalAdmin}">
+<summary data-i18n="u.submitted.details" th:text="#{u.submitted.details}"></summary>
+<dl>
+<th:block th:unless="${userExperience == true}">
+<dt><span data-i18n="legacy.97e9623661f2" th:text="#{legacy.97e9623661f2}">Hospital</span></dt><dd th:data-hospital-en="${request.hospital.name}" th:data-hospital-my="${(hospitalLabels?.get('name:' + request.hospital.name) ?: request.hospital.name)}" th:text="${#locale.language == 'my' ? (hospitalLabels?.get('name:' + request.hospital.name) ?: request.hospital.name) : request.hospital.name}"></dd><dt><span data-i18n="legacy.660407d68af9" th:text="#{legacy.660407d68af9}">Hospital phone</span></dt><dd><a th:if="${request.hospital.contactPhone != null}" th:href="|tel:${request.hospital.contactPhone}|" th:text="${request.hospital.contactPhone}"></a></dd>
+<dt><span data-i18n="legacy.80218ac8b920" th:text="#{legacy.80218ac8b920}">Blood type / Quantity</span></dt><dd><span th:text="${request.bloodType.displayName}"></span> / <span th:text="${request.quantity}"></span> <span data-i18n="home.units" th:text="#{home.units}"></span></dd>
+<dt><span data-i18n="legacy.7833521d19ce" th:text="#{legacy.7833521d19ce}">Region / Needed date / Urgency</span></dt><dd><span th:text="${request.region}"></span> / <span th:text="${request.neededDate}"></span> / <span th:data-i18n="${'urgency.'+request.urgency.name()}" th:text="#{${'urgency.'+request.urgency.name()}}"></span></dd>
+</th:block>
+<th:block th:if="${userExperience == true}">
+  <th:block th:unless="${#strings.isEmpty(request.region)}">
+    <dt data-i18n="form.region" th:text="#{form.region}"></dt>
+    <dd th:text="${request.region}"></dd>
+  </th:block>
+  <th:block th:if="${request.urgency != null}">
+    <dt data-i18n="form.urgency" th:text="#{form.urgency}"></dt>
+    <dd th:data-i18n="${'urgency.'+request.urgency.name()}" th:text="#{${'urgency.'+request.urgency.name()}}"></dd>
+  </th:block>
+  <th:block th:unless="${#strings.isEmpty(request.doctorReferralNumber)}">
+    <dt data-i18n="form.referral" th:text="#{form.referral}"></dt>
+    <dd th:text="${request.doctorReferralNumber}"></dd>
+  </th:block>
+</th:block>
+<dt><span data-i18n="legacy.835043ec8e6b" th:text="#{legacy.835043ec8e6b}">Patient</span></dt><dd th:data-i18n="${request.forSelf ? 'form.self' : 'form.other'}" th:text="${request.forSelf ? #messages.msg('form.self') : #messages.msg('form.other')}"></dd><dt><span data-i18n="legacy.07243f1fb7aa" th:text="#{legacy.07243f1fb7aa}">Contact phone</span></dt><dd th:text="${request.contactPhone}"></dd>
+<dt><span data-i18n="legacy.f81ab834de5f" th:text="#{legacy.f81ab834de5f}">Reason</span></dt><dd th:text="${request.medicalReason}"></dd><dt><span data-i18n="legacy.06b27cad892e" th:text="#{legacy.06b27cad892e}">Reserved for this request</span></dt><dd th:text="${request.reservedQuantity}"></dd><th:block th:if="${request.departmentOrOrganizationName != null}"><dt data-i18n="form.department" th:text="#{form.department}"></dt><dd th:text="${request.departmentOrOrganizationName}"></dd></th:block><th:block th:if="${request.departmentContactPhone != null}"><dt data-i18n="form.department.phone" th:text="#{form.department.phone}"></dt><dd th:text="${request.departmentContactPhone}"></dd></th:block></dl>
+<p class="u-muted" th:if="${userExperience == true}" th:unless="${request.syntheticEvidence}"><span data-i18n="legacy.b5bb08d2cce5" th:text="#{legacy.b5bb08d2cce5}">No evidence supplied. Real medical file intake is unavailable until private storage and policy are agreed.</span></p>
+</details>
+<p th:if="${request.syntheticEvidence}"><a th:href="@{/{role}/requests/{id}/evidence(role=${hospitalAdmin ? 'hospital' : 'user'},id=${request.id})}"><span data-i18n="legacy.05a5df9dbfd0" th:text="#{legacy.05a5df9dbfd0}">Download generated synthetic evidence</span></a><span data-i18n="legacy.97d86673940c" th:text="#{legacy.97d86673940c}">— Test fixture only, no patient information.</span></p>
+<th:block th:unless="${userExperience == true}">
+<p th:unless="${request.syntheticEvidence}"><span data-i18n="legacy.b5bb08d2cce5" th:text="#{legacy.b5bb08d2cce5}">No evidence supplied. Real medical file intake is unavailable until private storage and policy are agreed.</span></p>
+<p th:switch="${request.status.name()}"><span th:case="'PENDING'"><span data-i18n="legacy.f8b89d8f1d2c" th:text="#{legacy.f8b89d8f1d2c}">Next: wait for hospital review.</span></span><span th:case="'INFORMATION_REQUESTED'"><span data-i18n="legacy.475a47b77114" th:text="#{legacy.475a47b77114}">Next: read the hospital's reason below and respond.</span></span><span th:case="'APPROVED'"><span data-i18n="legacy.a6a6f0b12440" th:text="#{legacy.a6a6f0b12440}">Next: contact the hospital about collection. The hospital records handover.</span></span><span th:case="*"><span data-i18n="legacy.e679f177412f" th:text="#{legacy.e679f177412f}">This request is closed. Contact the hospital if you need help.</span></span></p>
+</th:block>
+</section>
+<section th:if="${hospitalAdmin or syntheticEvidenceEnabled or storedEvidence}"><h2><span data-i18n="legacy.8e61fce1b6da" th:text="#{legacy.8e61fce1b6da}">Private synthetic file testing</span></h2>
+<p><span data-i18n="legacy.4fb715612e0a" th:text="#{legacy.4fb715612e0a}">Real medical uploads are blocked. Hospital retention and operational access policies have not been agreed.</span></p>
+<p th:if="${storedEvidence}"><a th:href="@{/{role}/requests/{id}/evidence/file(role=${hospitalAdmin ? 'hospital' : 'user'},id=${request.id})}"><span data-i18n="legacy.1eee7e2a0282" th:text="#{legacy.1eee7e2a0282}">Download stored synthetic file</span></a></p>
+<div th:if="${!hospitalAdmin && syntheticEvidenceEnabled}">
+<p><a th:href="@{/user/requests/{id}/evidence/sample(id=${request.id})}"><span data-i18n="legacy.91a9dc0f31d8" th:text="#{legacy.91a9dc0f31d8}">Download synthetic sample</span></a><span data-i18n="legacy.5d9a4dd89dab" th:text="#{legacy.5d9a4dd89dab}">. Upload this unchanged text file only; renaming a medical file does not make it synthetic.</span></p>
+<form th:unless="${storedEvidence}" th:action="@{/user/requests/{id}/evidence/upload(id=${request.id})}" method="post" enctype="multipart/form-data">
+<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+<label><span data-i18n="legacy.f5167871abc2" th:text="#{legacy.f5167871abc2}">Synthetic text sample (up to 4096 bytes)</span><input type="file" name="file" accept=".txt,text/plain" required></label><button data-i18n="legacy.f5dc52709782" th:text="#{legacy.f5dc52709782}">Upload synthetic file</button></form>
+<form th:if="${storedEvidence}" th:action="@{/user/requests/{id}/evidence/delete(id=${request.id})}" method="post">
+<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button data-i18n="legacy.be3fc105cc50" th:text="#{legacy.be3fc105cc50}">Remove synthetic file</button>
+<p><span data-i18n="legacy.40a56bf14f59" th:text="#{legacy.40a56bf14f59}">Removes the live test file and evidence marker; request and timeline remain. Backups may retain copies. This is not medical secure erasure.</span></p></form>
+</div></section>
+<section th:if="${hospitalAdmin}"><h2><span data-i18n="legacy.affc6c1050aa" th:text="#{legacy.affc6c1050aa}">Hospital review</span></h2><p th:text="|Available: ${stock.unitsAvailable}; reserved: ${stock.unitsReserved}|"></p>
+<p th:if="${request.hospital.status.name() != 'ACTIVE'}"><span data-i18n="legacy.32da6449a297" th:text="#{legacy.32da6449a297}">Hospital suspended: viewing only. Contact operations to review ongoing cases.</span></p>
+<form th:if="${request.hospital.status.name() == 'ACTIVE' && (request.status.name() == 'PENDING' || request.status.name() == 'INFORMATION_REQUESTED' || request.status.name() == 'APPROVED')}" method="post">
+<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+<label><span data-i18n="legacy.f81ab834de5f" th:text="#{legacy.f81ab834de5f}">Reason / အကြောင်းပြချက်</span><textarea name="reason" required maxlength="1000"></textarea></label>
+<label th:if="${request.status.name() != 'APPROVED'}"><input type="checkbox" name="evidenceRequired" value="true"><span data-i18n="legacy.15ffaddda708" th:text="#{legacy.15ffaddda708}">Request evidence with more information</span></label>
+<button th:if="${request.status.name() == 'PENDING' && !request.cancellationRequested}" th:formaction="@{/hospital/requests/{id}/approve(id=${request.id})}" data-i18n="legacy.b8b2463d0405" th:text="#{legacy.b8b2463d0405}">Approve and reserve</button>
+<button th:if="${request.status.name() != 'APPROVED'}" th:formaction="@{/hospital/requests/{id}/information(id=${request.id})}" data-i18n="legacy.e1a9ce3833b4" th:text="#{legacy.e1a9ce3833b4}">Request more information</button>
+<button th:if="${request.status.name() != 'APPROVED'}" th:formaction="@{/hospital/requests/{id}/reject(id=${request.id})}" data-i18n="legacy.ab604a360777" th:text="#{legacy.ab604a360777}">Reject</button>
+<button th:if="${request.status.name() == 'APPROVED' && !request.cancellationRequested}" th:formaction="@{/hospital/requests/{id}/complete(id=${request.id})}" data-i18n="legacy.addbf2b0c351" th:text="#{legacy.addbf2b0c351}">Confirm blood handed over</button>
+<button th:formaction="@{/hospital/requests/{id}/cancel(id=${request.id})}" data-i18n="legacy.91c12a61542c" th:text="#{legacy.91c12a61542c}">Cancel and release reservation</button>
+<button th:if="${request.cancellationRequested}" th:formaction="@{/hospital/requests/{id}/decline-cancellation(id=${request.id})}" data-i18n="legacy.cbd30eec05f2" th:text="#{legacy.cbd30eec05f2}">Decline cancellation</button>
+</form></section>
+<th:block th:if="${userExperience == true}">
+  <section th:replace="~{fragments/user-detail :: timeline('legacy.20ca370c6bc1')}"></section>
+</th:block>
+<section th:unless="${userExperience == true}"><h2><span data-i18n="legacy.9dcff98e275f" th:text="#{legacy.9dcff98e275f}">Timeline / ဖြစ်စဉ်မှတ်တမ်း</span></h2><p th:if="${#lists.isEmpty(timeline)}"><span data-i18n="legacy.20ca370c6bc1" th:text="#{legacy.20ca370c6bc1}">No recorded timeline for this legacy request.</span></p>
+<ol><li th:each="event : ${timeline}"><time th:text="${event.createdAt}"></time> <strong th:data-i18n="${'action.'+event.action}" th:text="#{${'action.'+event.action}}"></strong><p th:text="${event.reason}"></p></li></ol></section>
+</main><footer th:if="${userExperience == true}" th:replace="~{fragments/ui :: footer}"></footer></body></html>

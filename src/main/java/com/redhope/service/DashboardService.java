@@ -39,17 +39,19 @@ public class DashboardService {
     private final HospitalRepository hospitalRepository;
     private final BloodInventoryRepository bloodInventoryRepository;
     private final UserRepository userRepository;
+    private final UrgentNeedService urgentNeeds;
 
     public DashboardService(BloodRequestRepository bloodRequestRepository,
                             BloodDonationRepository bloodDonationRepository,
                             HospitalRepository hospitalRepository,
                             BloodInventoryRepository bloodInventoryRepository,
-                            UserRepository userRepository) {
+                            UserRepository userRepository, UrgentNeedService urgentNeeds) {
         this.bloodRequestRepository = bloodRequestRepository;
         this.bloodDonationRepository = bloodDonationRepository;
         this.hospitalRepository = hospitalRepository;
         this.bloodInventoryRepository = bloodInventoryRepository;
         this.userRepository = userRepository;
+        this.urgentNeeds=urgentNeeds;
     }
 
     public EligibilityDTO getEligibility(User user) {
@@ -57,19 +59,7 @@ public class DashboardService {
     }
 
     public List<UrgentNeedDTO> getUrgentNeeds(User user) {
-        List<Urgency> urgencies = List.of(Urgency.CRITICAL, Urgency.HIGH);
-        List<RequestStatus> statuses = List.of(RequestStatus.PENDING, RequestStatus.APPROVED);
-
-        return bloodRequestRepository.findUrgentNeedsByBloodTypeAndCity(
-                urgencies, user.getBloodType(), user.getCity(), statuses)
-                .stream()
-                .map(br -> new UrgentNeedDTO(
-                        br.getId(),
-                        br.getHospital().getName(),
-                        br.getBloodType(),
-                        br.getUrgency(),
-                        br.getRequestedAt()))
-                .collect(Collectors.toList());
+        return urgentNeeds.matching(user).stream().map(n -> new UrgentNeedDTO(n.id(),n.hospitalName(),n.bloodType(),Urgency.CRITICAL,n.publishedAt())).toList();
     }
 
     public List<RecentActivityDTO> getRecentActivity(User user) {

@@ -12,11 +12,13 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 import com.redhope.handler.CustomAuthenticationSuccessHandler;
 import com.redhope.handler.CustomLogoutSuccessHandler;
 import com.redhope.repository.UserRepository;
+import com.redhope.repository.HospitalRepository;
 import com.redhope.service.CustomUserDetailsService;
 
 @Configuration
@@ -51,18 +53,35 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    CustomAuthenticationSuccessHandler successHandler,
                                                    CustomLogoutSuccessHandler logoutSuccessHandler,
-                                                   DaoAuthenticationProvider authenticationProvider) throws Exception {
+                                                   DaoAuthenticationProvider authenticationProvider,
+                                                   UserRepository userRepository,
+                                                   HospitalRepository hospitalRepository) throws Exception {
         http
             .authenticationProvider(authenticationProvider)
+            .addFilterBefore(new AccountStatusFilter(userRepository, hospitalRepository), AuthorizationFilter.class)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(new AntPathRequestMatcher("/")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/redhope")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/login")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/signup")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/forgot-password")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/account/password")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/account/recovery")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/css/**")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/js/**")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/images/**")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/vendor/**", "GET")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/videos/**", "GET")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/captions/**", "GET")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/ui/language", "GET")).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/api/public/**")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/hospitals/**", "GET")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/directory-policy", "GET")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/health-information/**", "GET")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/announcements/**", "GET")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/urgent-needs/**", "GET")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/urgent-needs", "GET")).permitAll()
+                .requestMatchers(new AntPathRequestMatcher("/hospitals", "GET")).permitAll()
                  .requestMatchers(new AntPathRequestMatcher("/access-denied")).permitAll()
                  .requestMatchers(new AntPathRequestMatcher("/error")).permitAll()
                  .requestMatchers(new AntPathRequestMatcher("/error/**")).permitAll()
@@ -93,13 +112,7 @@ public class SecurityConfig {
                 .maximumSessions(1)
                 .maxSessionsPreventsLogin(false)
             )
-            .csrf(csrf -> csrf
-                .ignoringRequestMatchers(
-                    new AntPathRequestMatcher("/api/public/**"),
-                    new AntPathRequestMatcher("/api/user/**"),
-                    new AntPathRequestMatcher("/api/hospital/**")
-                )
-            );
+            ;
 
         return http.build();
     }

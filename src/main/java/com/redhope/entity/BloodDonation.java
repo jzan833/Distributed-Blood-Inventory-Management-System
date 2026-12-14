@@ -2,6 +2,9 @@ package com.redhope.entity;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import com.redhope.enums.BloodType;
+import com.redhope.enums.DonationCheckResult;
 
 import com.redhope.enums.DonationStatus;
 
@@ -39,10 +42,10 @@ public class BloodDonation extends BaseEntity {
 
     @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, length = 20)
+    @Column(name = "status", nullable = false, length = 32)
     private DonationStatus status = DonationStatus.PENDING;
 
-    @Column(name = "rejection_reason", length = 1000)
+    @Column(name = "rejection_reason", length = 2000)
     private String rejectionReason;
 
     @Column(name = "health_checklist_passed", nullable = false)
@@ -53,8 +56,33 @@ public class BloodDonation extends BaseEntity {
 
     @PrePersist
     protected void onCreate() {
+        super.onCreate();
         this.requestedAt = LocalDateTime.now();
     }
+
+    @Column(name = "preferred_time") private LocalTime preferredTime;
+    @Column(name = "proposed_date") private LocalDate proposedDate;
+    @Column(name = "proposed_time") private LocalTime proposedTime;
+    @Column(name = "completed_at") private LocalDateTime completedAt;
+    @Enumerated(EnumType.STRING) @Column(name = "collected_blood_type", length = 20) private BloodType collectedBloodType;
+    @Enumerated(EnumType.STRING) @Column(name = "check_result", nullable = false, length = 20)
+    private DonationCheckResult checkResult = DonationCheckResult.NOT_RECORDED;
+    @Column(name = "checked_at") private LocalDateTime checkedAt;
+
+    public LocalTime getPreferredTime() { return preferredTime; }
+    public void setPreferredTime(LocalTime value) { preferredTime = value; }
+    public LocalDate getProposedDate() { return proposedDate; }
+    public void setProposedDate(LocalDate value) { proposedDate = value; }
+    public LocalTime getProposedTime() { return proposedTime; }
+    public void setProposedTime(LocalTime value) { proposedTime = value; }
+    public LocalDateTime getCompletedAt() { return completedAt; }
+    public void setCompletedAt(LocalDateTime value) { completedAt = value; }
+    public BloodType getCollectedBloodType() { return collectedBloodType; }
+    public void setCollectedBloodType(BloodType value) { collectedBloodType = value; }
+    public DonationCheckResult getCheckResult() { return checkResult; }
+    public void setCheckResult(DonationCheckResult value) { checkResult = value; }
+    public LocalDateTime getCheckedAt() { return checkedAt; }
+    public void setCheckedAt(LocalDateTime value) { checkedAt = value; }
 
     // Getters and Setters
 
