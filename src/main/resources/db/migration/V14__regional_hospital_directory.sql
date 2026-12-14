@@ -17,7 +17,7 @@ ALTER TABLE hospitals
   MODIFY contact_phone VARCHAR(30) NOT NULL;
 
 -- Inherit the actual column collations, even on a restored database with different defaults.
-CREATE TEMPORARY TABLE reviewed_facilities AS
+CREATE TEMPORARY TABLE reviewed_facilities (PRIMARY KEY (catalogue_id)) AS
 SELECT catalogue_id, name, city, region, township, address, phone, latitude, longitude,
        source_name, source_url, verification_note
 FROM public_facilities WHERE 1 = 0;
